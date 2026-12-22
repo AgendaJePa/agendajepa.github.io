@@ -1,4 +1,4 @@
-import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
 import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { key,format,monthNames } from './dates.js';
 import { renderDailyVerse } from './verses.js';
@@ -24,9 +24,8 @@ export function openBirthday(ctx,b=null){
 export function renderBirthdays(ctx,root){
  const month=select([['all','Todos os meses'],...monthNames.map((m,i)=>[String(i+1),m])],birthdayMonth);
  month.setAttribute('aria-label','Filtrar mês de aniversário');month.onchange=()=>{birthdayMonth=month.value;ctx.render()};
- const desk=el('div','filter-row');desk.append(month);
- root.append(mobileToolbar({items:[filterItem('Mês',month)],apply:([m])=>{birthdayMonth=m;ctx.render()},primaryLabel:'+ Aniversariante',primary:()=>openBirthday(ctx)}));
- const list=panel(heading('Aniversariantes',desktopOnly(button('+ Aniversariante',()=>openBirthday(ctx),'primary'))),desktopOnly(desk));
+ root.append(mobileToolbar({title:'Aniversários',items:[filterItem('Mês',month)],apply:([m])=>{birthdayMonth=m;ctx.render()},primaryLabel:'+ Aniversariante',primary:()=>openBirthday(ctx)}));
+ const list=panel();
  const birthdays=ctx.data.birthdays.filter(b=>birthdayMonth==='all'||Number(birthdayMonth)===b.birth_month).sort((a,b)=>a.birth_month-b.birth_month||a.birth_day-b.birth_day);
  if(!birthdays.length)list.append(empty('Nenhum aniversariante cadastrado.'));
  let last=0;
@@ -55,9 +54,8 @@ export function openCategory(ctx,c=null){
 export function renderCategories(ctx,root){
  const state=select([['all','Todas as categorias'],['active','Ativas'],['inactive','Inativas']],categoryState);
  state.setAttribute('aria-label','Filtrar situação de categoria');state.onchange=()=>{categoryState=state.value;ctx.render()};
- const desk=el('div','filter-row');desk.append(state);
- root.append(mobileToolbar({items:[filterItem('Situação',state)],apply:([v])=>{categoryState=v;ctx.render()},primaryLabel:'+ Nova categoria',primary:()=>openCategory(ctx)}));
- const list=panel(heading('Categorias de eventos',desktopOnly(button('+ Categoria',()=>openCategory(ctx),'primary'))),desktopOnly(desk));
+ root.append(mobileToolbar({title:'Categorias',items:[filterItem('Situação',state)],apply:([v])=>{categoryState=v;ctx.render()},primaryLabel:'+ Nova categoria',primary:()=>openCategory(ctx)}));
+ const list=panel();
  const visible=ctx.data.categories.filter(c=>categoryState==='all'||(categoryState==='active'?c.active!==false:c.active===false)).sort((a,b)=>a.sort_order-b.sort_order);
  if(!visible.length)list.append(empty('Nenhuma categoria encontrada.'));
  for(const c of visible){
@@ -93,16 +91,15 @@ export function renderFaith(ctx,root){
  const privacy=select([['all','Todos os registros'],['shared','Compartilhados'],['private','Meus privados']],faithPrivacy);
  year.setAttribute('aria-label','Filtrar ano');month.setAttribute('aria-label','Filtrar mês');privacy.setAttribute('aria-label','Filtrar visibilidade');
  year.onchange=()=>{faithYear=year.value;ctx.render()};month.onchange=()=>{faithMonth=month.value;ctx.render()};privacy.onchange=()=>{faithPrivacy=privacy.value;ctx.render()};
- const tools=mobileToolbar({items:[filterItem('Ano',year),filterItem('Mês',month),filterItem('Visibilidade',privacy)],apply:([y,m,v])=>{faithYear=y;faithMonth=m;faithPrivacy=v;ctx.render()},primaryLabel:faithMode==='gratitude'?'+ Gratidão':'+ Reflexão',primary:()=>openFaith(ctx,faithMode)});
+ const tools=mobileToolbar({title:'Fé',items:[filterItem('Ano',year),filterItem('Mês',month),filterItem('Visibilidade',privacy)],apply:([y,m,v])=>{faithYear=y;faithMonth=m;faithPrivacy=v;ctx.render()},primaryLabel:faithMode==='gratitude'?'+ Gratidão':'+ Reflexão',primary:()=>openFaith(ctx,faithMode)});
  function modeButtons(){
   const switches=el('div','view-buttons faith-switch');
   switches.append(button('Gratidão',()=>{faithMode='gratitude';ctx.render()},faithMode==='gratitude'?'active':''),button('Diário espiritual',()=>{faithMode='spiritual_diary';ctx.render()},faithMode==='spiritual_diary'?'active':''));
   return switches;
  }
- root.append(tools,mobileOnly(modeButtons()),renderDailyVerse(ctx));
+ root.append(tools,modeButtons(),renderDailyVerse(ctx));
  const table=faithMode;
- const filterRow=el('div','filter-row');filterRow.append(year,month,privacy);
- const list=panel(heading(faithMode==='gratitude'?'Gratidão':'Diário espiritual',desktopOnly(button('+ Registrar',()=>openFaith(ctx,faithMode),'primary'))),desktopOnly(modeButtons()),desktopOnly(filterRow));
+ const list=panel(heading(faithMode==='gratitude'?'Gratidão':'Diário espiritual'));
  const records=ctx.data[table].filter(r=>(faithYear==='all'||r.entry_date.slice(0,4)===faithYear)&&(faithMonth==='all'||Number(r.entry_date.slice(5,7))===Number(faithMonth))&&(faithPrivacy==='all'||r.visibility===faithPrivacy)).sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.created_at.localeCompare(a.created_at));
  if(!records.length)list.append(empty('Nenhum registro ainda.'));
  for(const r of records){

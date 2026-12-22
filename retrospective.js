@@ -1,7 +1,7 @@
-import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
 import { key,monthNames,occurrences,dateRange } from './dates.js';
 import { el,button,panel,heading,empty,select,field,textarea,form,color } from './ui.js';
-import { photosInYear,photoGrid } from './photos.js?v=0.2.5';
+import { photosInYear,photoGrid } from './photos.js?v=0.2.6';
 import { isCompleted } from './completion.js?v=0.2.4';
 import { openSlideshow } from './slideshow.js?v=0.2.4';
 import { createRow,updateRow,userId } from './api.js';
@@ -58,9 +58,8 @@ export function renderRetrospective(ctx,root){
  for(const r of ctx.data.annual_reflections)allYears.add(r.year);
  const yearPicker=select([...allYears].sort((a,b)=>b-a).map(y=>[String(y),String(y)]),String(year));
  yearPicker.setAttribute('aria-label','Ano da retrospectiva');yearPicker.onchange=()=>{year=Number(yearPicker.value);showAll=false;ctx.render()};
- const top=el('div','toolbar');top.append(el('h2','','Retrospectiva '+year),yearPicker);
  const currentReflection=ctx.data.annual_reflections.find(r=>r.year===year&&r.visibility===reflectMode&&(reflectMode==='shared'||r.owner_id===userId));
- root.append(mobileToolbar({items:[filterItem('Ano',yearPicker,String(key().slice(0,4)))],filterLabel:'Filtro · '+year,showCount:false,apply:([y])=>{year=Number(y);showAll=false;ctx.render()},primaryLabel:currentReflection?'Editar reflexão':'+ Reflexão',primary:()=>editReflection(ctx,currentReflection)}),desktopOnly(top));
+ root.append(mobileToolbar({title:'Retrospectiva '+year,items:[filterItem('Ano',yearPicker,String(key().slice(0,4)))],filterLabel:'Filtrar ano',showCount:false,apply:([y])=>{year=Number(y);showAll=false;ctx.render()},primaryIcon:currentReflection?'edit':'plus',primaryLabel:currentReflection?'Editar reflexão':'+ Reflexão',primary:()=>editReflection(ctx,currentReflection)}));
  const hero=el('div','hero'),intro=el('div');intro.append(el('h2','','Um ano de histórias'),el('p','','Celebrando os momentos, aprendizados e bênçãos que vivemos.'));hero.append(intro,el('span','floral','✿'));root.append(hero);
  const first=year+'-01-01',last=year+'-12-31';
  const monthCounts=Array(12).fill(0),counts=new Map(),days=new Set();

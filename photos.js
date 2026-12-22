@@ -1,4 +1,4 @@
-import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
 import { addPhoto,removePhoto,downloadPhoto,updateRow,userId } from './api.js';
 import { key,format,monthNames } from './dates.js';
 import { el,button,panel,heading,row,empty,field,input,select,form,check,visValue,visibility,modal,closeModal,badgeVisibility } from './ui.js';
@@ -88,9 +88,7 @@ export function renderPhotos(ctx,root){
  const hero=el('div','hero');const intro=el('div');
  intro.append(el('h2','','Memórias'),el('p','','Cada foto guarda um pedacinho da nossa história.'),el('small','',all.length+' fotos visíveis · '+(bytes/1024/1024).toFixed(1)+' MB'));
  hero.append(intro,el('span','floral','✿'));root.append(hero);
- const filters=el('div','filter-row');filters.append(year,month,privacy);
- const top=el('div','toolbar');top.append(filters,button('+ Adicionar fotos',()=>openUpload(ctx),'primary'));
- root.append(mobileToolbar({items:[filterItem('Ano',year,String(key().slice(0,4))),filterItem('Mês',month),filterItem('Visibilidade',privacy)],apply:([y,m,v])=>{filterYear=Number(y);filterMonth=m;filterPrivacy=v;ctx.render()},primaryLabel:'+ Nova foto',primary:()=>openUpload(ctx)}),desktopOnly(top));
+ root.append(mobileToolbar({title:'Fotos',items:[filterItem('Ano',year,String(key().slice(0,4))),filterItem('Mês',month),filterItem('Visibilidade',privacy)],apply:([y,m,v])=>{filterYear=Number(y);filterMonth=m;filterPrivacy=v;ctx.render()},primaryLabel:'+ Nova foto',primary:()=>openUpload(ctx)}));
  if(!selected.length)root.append(panel(empty('Nenhuma foto neste período. Adicione uma memória.')));
  else if(filterMonth==='all'){
   const grouped=new Map();

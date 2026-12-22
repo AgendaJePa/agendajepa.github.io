@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#405C47">
 <title>AgendaJePa</title>
-<link rel="stylesheet" href="./style.css?v=0.2.5">
+<link rel="stylesheet" href="./style.css?v=0.2.6">
 </head>
 <body>
 <section id="login" class="login-page">
@@ -35,13 +35,11 @@
    <button data-page="birthdays"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v8H4zM4 16h16M8 12V8m4 4V6m4 6V8M8 5v1m4-3v1m4 1v1"/></svg>Aniversários</button>
    <button data-page="categories"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h8l10 10-7 7L3 10z"/><circle cx="7.5" cy="8" r="1"/></svg>Categorias</button>
   </div>
-  <div class="side-footer"><small id="family-name"></small><button id="logout" class="secondary">Sair</button></div>
+  <div class="side-footer"><small id="family-name"></small></div>
  </aside>
  <div class="main-wrap">
   <header class="topbar">
-   <div class="desktop-only"><p id="date-today" class="eyebrow"></p><h1 id="greeting">AgendaJePa</h1></div>
-   <div class="top-actions desktop-only"><span id="sync-status" role="status"></span><button id="refresh" class="secondary" title="Atualizar dados">↻ Atualizar</button><button id="quick-add" class="primary">+ Novo evento</button></div>
-   <div class="mobile-only mobile-account">
+   <div class="mobile-account">
     <button id="account-toggle" class="account-toggle" aria-expanded="false" aria-controls="account-menu"><span id="mobile-greeting">AgendaJePa</span><span class="account-chevron" aria-hidden="true">⌄</span></button>
     <time id="mobile-date"></time>
     <div id="account-menu" class="mobile-popover account-popover" hidden>
@@ -56,6 +54,6 @@
 </div>
 <dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="plain" aria-label="Fechar">×</button></div><div id="modal-content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="./app.js?v=0.2.5"></script>
+<script type="module" src="./app.js?v=0.2.6"></script>
 </body>
 </html>

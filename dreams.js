@@ -1,4 +1,4 @@
-import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
 import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { format,key } from './dates.js';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,check,visibility,visValue,badgeVisibility,modal } from './ui.js';
@@ -114,14 +114,9 @@ export function renderDreams(ctx,root){
  const {pending,realized}=dreamGroups(ctx.data.goals,filter);
  const picker=select([['all','Todos os sonhos'],['shared','Do casal'],['private','Meus privados']],filter);
  picker.setAttribute('aria-label','Filtrar sonhos por visibilidade');picker.onchange=()=>{filter=picker.value;ctx.render()};
- const toolbar=el('div','toolbar dream-toolbar');const actions=row();
- actions.append(button('▶ Apresentar sonhos',()=>openDreamSlideshow(pending),'secondary'),button('+ Novo sonho',()=>openDream(ctx),'primary'));
- // Usa children para compatibilidade com navegadores e testes.
- actions.children[0].disabled=pending.length===0;
- toolbar.append(picker,actions);
- root.append(mobileToolbar({items:[filterItem('Visibilidade',picker)],apply:([v])=>{filter=v;ctx.render()},primaryLabel:'+ Novo sonho',primary:()=>openDream(ctx)}),desktopOnly(toolbar));
+ root.append(mobileToolbar({title:'Sonhos',items:[filterItem('Visibilidade',picker)],apply:([v])=>{filter=v;ctx.render()},primaryLabel:'+ Novo sonho',primary:()=>openDream(ctx)}));
  const pendingActions=row();pendingActions.append(el('small','',String(pending.length)));
- if(pending.length)pendingActions.append(mobileOnly(button('▶ Apresentar',()=>openDreamSlideshow(pending),'secondary mobile-present')));
+ if(pending.length)pendingActions.append(button('▶ Apresentar',()=>openDreamSlideshow(pending),'secondary mobile-present'));
  const current=panel(heading('Sonhos a realizar',pendingActions));
  current.append(pending.length?grid(ctx,pending):empty('Nenhum sonho pendente.'));root.append(current);
  const completed=panel(heading('Sonhos realizados',el('small','',String(realized.length))));

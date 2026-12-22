@@ -1,11 +1,11 @@
 import { authContext,signIn,signOut,loadAll,readVerse,db } from './api.js';
 import { key,format } from './dates.js';
 import { $,el,button,closeModal } from './ui.js';
-import { renderCalendar,openEvent } from './calendar.js?v=0.2.5';
-import { renderPhotos,cleanupPhotos } from './photos.js?v=0.2.5';
-import { renderRetrospective } from './retrospective.js?v=0.2.5';
-import { renderDreams,cleanupDreamImages } from './dreams.js?v=0.2.5';
-import { renderFaith,renderBirthdays,renderCategories } from './extras.js?v=0.2.5';
+import { renderCalendar } from './calendar.js?v=0.2.6';
+import { renderPhotos,cleanupPhotos } from './photos.js?v=0.2.6';
+import { renderRetrospective } from './retrospective.js?v=0.2.6';
+import { renderDreams,cleanupDreamImages } from './dreams.js?v=0.2.6';
+import { renderFaith,renderBirthdays,renderCategories } from './extras.js?v=0.2.6';
 
 const pages={calendar:renderCalendar,photos:renderPhotos,retrospective:renderRetrospective,goals:renderDreams,faith:renderFaith,birthdays:renderBirthdays,categories:renderCategories};
 let current='calendar',busy=false,inflight=null,timer,toastTimer,activeUser=null;
@@ -13,10 +13,10 @@ const accountToggle=$('account-toggle'),moreToggle=$('more-toggle'),accountMenu=
 function toggleMenu(toggle,menu,open){menu.hidden=!open;toggle.setAttribute('aria-expanded',String(open))}
 function closeMenus(){toggleMenu(accountToggle,accountMenu,false);toggleMenu(moreToggle,moreMenu,false)}
 function switchMenu(toggle,menu){const shouldOpen=menu.hidden;closeMenus();toggleMenu(toggle,menu,shouldOpen)}
-function syncText(t){$('sync-status').textContent=t;$('mobile-sync-status').textContent=t}
-function syncBusy(value){$('refresh').disabled=value;$('mobile-refresh').disabled=value}
+function syncText(t){$('mobile-sync-status').textContent=t}
+function syncBusy(value){$('mobile-refresh').disabled=value}
 function updateDate(){
- const today=key();$('date-today').textContent=format(today,{weekday:'long',day:'numeric',month:'long'});
+ const today=key();
  $('mobile-date').dateTime=today;$('mobile-date').textContent=format(today,{weekday:'short',day:'numeric',month:'short'});
 }
 const ctx={
@@ -36,7 +36,7 @@ const ctx={
   document.querySelectorAll('#navigation [data-page],#more-menu [data-page]').forEach(b=>{b.classList.toggle('active',b.dataset.page===current);b.setAttribute('aria-current',b.dataset.page===current?'page':'false')});
   moreToggle.classList.toggle('active',['birthdays','categories'].includes(current));
   moreToggle.setAttribute('aria-current',['birthdays','categories'].includes(current)?'page':'false');
-  $('quick-add').hidden=current!=='calendar';updateDate();
+  updateDate();
   const root=$('content');root.replaceChildren();pages[current](ctx,root);
  },
  async refresh(silent=false){
@@ -63,7 +63,6 @@ const ctx={
 };
 $('sign-in').onclick=()=>ctx.run(signIn);
 $('sign-out-blocked').onclick=()=>ctx.run(signOut);
-$('logout').onclick=()=>ctx.run(signOut);
 document.querySelectorAll('#navigation [data-page],#more-menu [data-page]').forEach(b=>b.onclick=()=>ctx.navigate(b.dataset.page));
 accountToggle.onclick=()=>switchMenu(accountToggle,accountMenu);
 moreToggle.onclick=()=>switchMenu(moreToggle,moreMenu);
@@ -74,8 +73,6 @@ document.addEventListener('click',e=>{
  if(!moreMenu.hidden&&!moreMenu.contains(e.target)&&!moreToggle.contains(e.target))toggleMenu(moreToggle,moreMenu,false);
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!accountMenu.hidden){toggleMenu(accountToggle,accountMenu,false);accountToggle.focus()}if(!moreMenu.hidden){toggleMenu(moreToggle,moreMenu,false);moreToggle.focus()}}});
-$('refresh').onclick=()=>ctx.run(()=>ctx.refresh());
-$('quick-add').onclick=()=>{if(ctx.data)openEvent(ctx)};
 window.addEventListener('online',()=>{if(ctx.data)ctx.refresh(true)});
 window.addEventListener('offline',()=>{syncText('Sem conexão — alterações indisponíveis')});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeUser&&!$('modal').open)ctx.refresh(true)});
@@ -90,7 +87,7 @@ async function init(){
   if(!result){$('login-status').textContent='Entre com sua conta Google.';$('sign-in').hidden=false;return}
   if(result.blocked){$('login-status').textContent='Sua conta aguarda autorização.';$('sign-out-blocked').hidden=false;return}
   activeUser=result.user.id;
-  $('greeting').textContent='Olá, '+result.name+'!';$('mobile-greeting').textContent='Olá, '+result.name+'!';
+  $('mobile-greeting').textContent='Olá, '+result.name+'!';
   $('family-name').textContent=result.family;
   updateDate();
   $('login').hidden=true;$('app').hidden=false;
