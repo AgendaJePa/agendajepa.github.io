@@ -1,11 +1,15 @@
 import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { key,addDays,monthStart,monthEnd,moveMonth,dayOfWeek,firstWeekDay,dateRange,format,occurrences,birthdayOccurrences } from './dates.js';
-import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility } from './ui.js';
+import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility,check } from './ui.js';
+
+import { recurring,completedDates,isCompleted,completionPatch,matchesCompletion } from './completion.js?v=0.2.3';
 
 let selected=key();
 let view='month';
 let filter='all';
 let privacy='all';
+let completionFilter='all';
+
 const weekdays=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'];
 
 function category(ctx,event){return ctx.data.categories.find(c=>c.id===event.category_id)}
@@ -28,7 +32,7 @@ function getOccurrences(ctx,first,last){
    all.push(...birthdayOccurrences(b,first,last));
   }
  }
- return all.sort((a,b)=>a.start.localeCompare(b.start)||displayTime(a).localeCompare(displayTime(b))||title(a).localeCompare(title(b)));
+ return all.filter(o=>matchesCompletion(o,completionFilter)).sort((a,b)=>a.start.localeCompare(b.start)||displayTime(a).localeCompare(displayTime(b))||title(a).localeCompare(title(b)));
 }
 function activeOn(occ,date){return occ.start<=date&&occ.end>=date}
 function range(){
@@ -49,14 +53,33 @@ function viewTitle(first,last){
 function renderRow(ctx,occ){
  const e=el('div','event-row');const bar=el('div','event-bar');bar.style.background=getColor(ctx,occ);
  const info=el('div','item-info');
+ const done=isCompleted(occ);
+ e.classList.toggle('event-completed',done);
  info.append(el('strong','',title(occ)));
  const details=occ.birthday?[badgeVisibility(occ.birthday)]:[
  displayTime(occ),category(ctx,occ.event)?.name||'Sem categoria',
- badgeVisibility(occ.event),occ.event.status==='cancelled'?'Cancelado':'',
+ badgeVisibility(occ.event),occ.event.status==='cancelled'?'Cancelado':done?'Feito':'Pendente',
  occ.event.recurrence!=='none'?'Recorrente':''
  ];
  info.append(el('small','',details.filter(Boolean).join(' · ')));
- e.append(bar,info);
+ e.append(bar);
+ if(!occ.birthday&&occ.event.status!=='cancelled'){
+  const tick=el('input','event-check');tick.type='checkbox';tick.checked=done;
+  tick.setAttribute('aria-label',(done?'Marcar como pendente: ':'Marcar como feito: ')+title(occ));
+  tick.title=done?'Desmarcar conclusão':'Marcar como feito';
+  tick.onchange=()=>{
+   const desired=tick.checked;tick.disabled=true;
+   ctx.run(async()=>{
+    try{
+     await updateRow('events',occ.event,completionPatch(occ,desired));
+     await ctx.refresh();ctx.toast(desired?'Compromisso concluído!':'Compromisso marcado como pendente.');
+    }catch(error){tick.checked=!desired;throw error}
+    finally{tick.disabled=false}
+   });
+  };
+  e.append(tick);
+ }
+ e.append(info);
  if(!occ.birthday){
   e.append(button('Editar',()=>openEvent(ctx,occ.event,occ.start)));
   e.append(button('Excluir',()=>deleteEvent(ctx,occ),'danger'));
@@ -74,9 +97,9 @@ function dayCell(ctx,date,all,other=false){
  const matches=all.filter(o=>activeOn(o,date));
  const limit=view==='week'?7:3;
  matches.slice(0,limit).forEach(o=>{
-  const e=el('span','chip',(view==='week'&&o.event?.start_time?o.event.start_time.slice(0,5)+' ':'')+title(o));
+  const e=el('span','chip',(isCompleted(o)?'✓ ':'')+(view==='week'&&o.event?.start_time?o.event.start_time.slice(0,5)+' ':'')+title(o));
   const c=getColor(ctx,o);e.style.background=c;e.style.color=ink(c);
-  if(o.event?.status==='cancelled')e.style.textDecoration='line-through';
+  if(o.event?.status==='cancelled'||isCompleted(o))e.style.textDecoration='line-through';
   cell.append(e);
  });
  if(matches.length>limit)cell.append(el('span','extra','+'+(matches.length-limit)));
@@ -97,7 +120,9 @@ export function renderCalendar(ctx,root){
  const c=select([['all','Todas as categorias'],['none','Sem categoria'],['birthday','Aniversários'],...cats.map(c=>[c.id,c.name])],filter);
  c.setAttribute('aria-label','Filtrar categoria');c.onchange=()=>{filter=c.value;ctx.render()};
  const p=select([['all','Todos os eventos'],['shared','Compartilhados'],['private','Meus privados']],privacy);
- p.setAttribute('aria-label','Filtrar visibilidade');p.onchange=()=>{privacy=p.value;ctx.render()};filters.append(c,p);
+ p.setAttribute('aria-label','Filtrar visibilidade');p.onchange=()=>{privacy=p.value;ctx.render()};
+ const f=select([['all','Todas as situações'],['pending','Pendentes'],['completed','Concluídos'],['cancelled','Cancelados']],completionFilter);
+ f.setAttribute('aria-label','Filtrar conclusão');f.onchange=()=>{completionFilter=f.value;ctx.render()};filters.append(c,p,f);
  root.append(top,filters);
  if(view==='month'||view==='week'){
   const layout=el('div','calendar-layout'), grid=el('div','calendar-grid'+(view==='week'?' week-grid':''));
@@ -138,7 +163,10 @@ export function openEvent(ctx,current=null,occurrenceDate=null){
  const desc=textarea(current?.description,'Observações');
  const recurrence=select([['none','Não repetir'],['daily','Diariamente'],['weekly','Semanalmente'],['monthly','Mensalmente'],['yearly','Anualmente']],current?.recurrence||'none');
  const recurrenceEnd=input('date',current?.recurrence_end||'');
- const status=select([['planned','Planejado'],['confirmed','Confirmado'],['completed','Realizado'],['cancelled','Cancelado']],current?.status||'planned');
+ const status=select([['planned','Planejado'],['confirmed','Confirmado'],['cancelled','Cancelado']],current?.status==='completed'?'planned':current?.status||'planned');
+ const complete=check('Concluído (feito)',!!current&&isCompleted({event:current,start:current.start_date}));
+ function refreshCompletionField(){complete.label.hidden=recurrence.value!=='none'||status.value==='cancelled'}
+ recurrence.addEventListener('change',refreshCompletionField);status.addEventListener('change',refreshCompletionField);refreshCompletionField();
  const vis=visibility(current,userId);
  let cat=current?.category_id||null;
  const categoryButtons=el('div','cat-grid');
@@ -154,8 +182,8 @@ export function openEvent(ctx,current=null,occurrenceDate=null){
  drawCats();
  const details=el('details');details.append(el('summary','','Mais informações'),fields(field('Data final',end),field('Horário final',endTime)),field('Local',loc),field('Observações',desc),fields(field('Repetição',recurrence),field('Repetir até',recurrenceEnd)),field('Status',status));
  if(current&&(current.end_date||current.recurrence!=='none'||current.description||current.location))details.open=true;
- const items=[field('O que vamos fazer?',titleInput),fields(field('Data',start),field('Horário opcional',time)),el('p','eyebrow','Categoria'),categoryButtons,vis.label,details];
- if(current?.recurrence!=='none'&&current)items.unshift(el('p','note','Editar altera a série inteira, não somente a ocorrência selecionada.'));
+ const items=[field('O que vamos fazer?',titleInput),fields(field('Data',start),field('Horário opcional',time)),el('p','eyebrow','Categoria'),categoryButtons,vis.label,complete.label,details];
+ if(current&&recurring(current))items.unshift(el('p','note','Editar altera a série inteira. Para concluir apenas uma ocorrência, use o check na agenda.'));
  form(current?'Editar evento':'Novo evento',items,async()=>{
   const title=titleInput.value.trim();if(!title)throw Error('Informe o título.');
   if(end.value&&end.value<start.value)throw Error('A data final não pode ser anterior à inicial.');
@@ -166,9 +194,16 @@ export function openEvent(ctx,current=null,occurrenceDate=null){
    title,start_date:start.value,end_date:end.value||null,start_time:time.value||null,end_time:endTime.value||null,
    all_day:!time.value,location:loc.value.trim()||null,description:desc.value.trim()||null,
    category_id:cat,visibility:visValue(vis),recurrence:recurrence.value,
-   recurrence_end:recurrence.value==='none'?null:recurrenceEnd.value||null,status:status.value
+   recurrence_end:recurrence.value==='none'?null:recurrenceEnd.value||null,
+   status:status.value==='cancelled'?'cancelled':recurrence.value==='none'&&complete.input.checked?'completed':status.value
   };
-  if(current)await updateRow('events',current,values);else await createRow('events',values);
+  if(current){
+   if(recurrence.value!=='none'&&current.status==='completed'){
+    const dates=completedDates(current);dates.add(current.start_date);
+    values.completed_dates=[...dates].sort();
+   }
+   await updateRow('events',current,values);
+  }else await createRow('events',values);
   selected=start.value;await ctx.refresh();ctx.toast(current?'Evento atualizado.':'Evento salvo.');
  });
 }

@@ -1,6 +1,8 @@
 import { key,monthNames,occurrences,dateRange } from './dates.js';
 import { el,button,panel,heading,empty,select,field,textarea,form,color } from './ui.js';
 import { photosInYear,photoGrid } from './photos.js';
+import { isCompleted } from './completion.js?v=0.2.3';
+import { openSlideshow } from './slideshow.js?v=0.2.3';
 import { createRow,updateRow,userId } from './api.js';
 
 let year=Number(key().slice(0,4)),showAll=false,reflectMode='shared';
@@ -59,7 +61,7 @@ export function renderRetrospective(ctx,root){
  const hero=el('div','hero'),intro=el('div');intro.append(el('h2','','Um ano de histórias'),el('p','','Celebrando os momentos, aprendizados e bênçãos que vivemos.'));hero.append(intro,el('span','floral','✿'));root.append(hero);
  const first=year+'-01-01',last=year+'-12-31';
  const monthCounts=Array(12).fill(0),counts=new Map(),days=new Set();
- let eventCount=0;
+ let eventCount=0,completedCount=0;
  for(const event of ctx.data.events){
   if(event.status==='cancelled')continue;
   const occs=occurrences(event,first,last);
@@ -68,7 +70,7 @@ export function renderRetrospective(ctx,root){
    for(const date of dateRange(start,end))days.add(date);
    // Conta uma vez cada ocorrência que começa dentro do ano.
    if(o.start<first||o.start>last)continue;
-   eventCount++;monthCounts[Number(o.start.slice(5,7))-1]++;
+   eventCount++;if(isCompleted(o))completedCount++;monthCounts[Number(o.start.slice(5,7))-1]++;
    const cat=ctx.data.categories.find(c=>c.id===event.category_id);
    const id=cat?.id||'none';
    if(!counts.has(id))counts.set(id,{name:cat?.name||'Sem categoria',color:color(cat?.color),count:0});
@@ -82,9 +84,12 @@ export function renderRetrospective(ctx,root){
   return g.status!=='cancelled'&&start<=last&&due>=first;
  });
  const concluded=goals.filter(g=>g.completed_at&&g.completed_at.slice(0,10)<=last&&g.completed_at.slice(0,10)>=first).length;
- const stats=el('div','stat-grid');stats.append(stat('Eventos programados',eventCount,'Não inclui cancelados'),stat('Dias com compromissos',days.size),stat('Metas concluídas',concluded+'/'+goals.length,'Metas do período'),stat('Fotos registradas',photos.length));root.append(stats);
+ const stats=el('div','stat-grid');stats.append(stat('Eventos do ano',eventCount,completedCount+' feitos · '+(eventCount-completedCount)+' pendentes'),stat('Dias com compromissos',days.size),stat('Metas concluídas',concluded+'/'+goals.length,'Metas do período'),stat('Fotos registradas',photos.length));root.append(stats);
  const charts=el('div','charts');charts.append(panel(heading('Eventos por mês'),monthlyChart(monthCounts)),panel(heading('Eventos por categoria'),breakdown([...counts.values()].sort((a,b)=>b.count-a.count))));root.append(charts);
- const gallery=panel(heading('Galeria de '+year,photos.length>24?button(showAll?'Mostrar menos':'Ver todas ('+photos.length+')',()=>{showAll=!showAll;ctx.render()}):null));
+ const galleryActions=el('div','row gallery-actions');
+ if(photos.length)galleryActions.append(button('▶ Apresentação',()=>openSlideshow(photos,year),'primary'));
+ if(photos.length>24)galleryActions.append(button(showAll?'Mostrar menos':'Ver todas ('+photos.length+')',()=>{showAll=!showAll;ctx.render()}));
+ const gallery=panel(heading('Galeria de '+year,galleryActions));
  if(photos.length)gallery.append(photoGrid(ctx,showAll?photos:photos.slice(0,24),{editable:false}));
  else gallery.append(empty('Nenhuma memória registrada neste ano.'));
  root.append(gallery);

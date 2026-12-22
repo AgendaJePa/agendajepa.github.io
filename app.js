@@ -1,9 +1,9 @@
 import { authContext,signIn,signOut,loadAll,readVerse,db } from './api.js';
 import { key,format } from './dates.js';
 import { $,el,button,closeModal } from './ui.js';
-import { renderCalendar,openEvent } from './calendar.js';
+import { renderCalendar,openEvent } from './calendar.js?v=0.2.3';
 import { renderPhotos,cleanupPhotos } from './photos.js';
-import { renderRetrospective } from './retrospective.js';
+import { renderRetrospective } from './retrospective.js?v=0.2.3';
 import { renderGoals,renderFaith,renderBirthdays,renderCategories } from './extras.js';
 
 const pages={calendar:renderCalendar,photos:renderPhotos,retrospective:renderRetrospective,goals:renderGoals,faith:renderFaith,birthdays:renderBirthdays,categories:renderCategories};
