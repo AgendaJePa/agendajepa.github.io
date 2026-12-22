@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#405C47">
 <title>AgendaJePa</title>
-<link rel="stylesheet" href="./style.css?v=0.2.4">
+<link rel="stylesheet" href="./style.css?v=0.2.5">
 </head>
 <body>
 <section id="login" class="login-page">
@@ -22,26 +22,40 @@
  <aside class="sidebar">
   <div class="brand"><span class="brand-mark small">✿</span><div>AgendaJePa<small>Nosso ano, nossa história</small></div></div>
   <nav id="navigation" aria-label="Menu principal">
-   <button data-page="calendar" class="active">▦ <span>Agenda</span></button>
-   <button data-page="photos">▧ <span>Fotos</span></button>
-   <button data-page="retrospective">◉ <span>Retrospectiva</span></button>
-   <button data-page="goals">◎ <span>Sonhos</span></button>
-   <button data-page="faith">♡ <span>Fé</span></button>
-   <button data-page="birthdays">♧ <span>Aniversários</span></button>
-   <button data-page="categories">◈ <span>Categorias</span></button>
+   <button data-page="calendar" class="active" aria-label="Agenda"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h2m4 0h2m-8 3h2"/></svg><span class="nav-label">Agenda</span></button>
+   <button data-page="photos" aria-label="Fotos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-6 5 6"/></svg><span class="nav-label">Fotos</span></button>
+   <button data-page="retrospective" aria-label="Retrospectiva"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9A8 8 0 1 1 5 16"/><path d="M4 3v7h7M12 7v5l4 2"/></svg><span class="nav-label nav-label-full">Retrospectiva</span><span class="nav-label-short">Retro.</span></button>
+   <button data-page="goals" aria-label="Sonhos"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg><span class="nav-label">Sonhos</span></button>
+   <button data-page="faith" aria-label="Fé"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 8.7c0 5-8.5 10.2-8.5 10.2S3.5 13.7 3.5 8.7A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 8.5 1.5Z"/></svg><span class="nav-label">Fé</span></button>
+   <button data-page="birthdays" class="nav-secondary" aria-label="Aniversários"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v8H4zM4 16h16M8 12V8m4 4V6m4 6V8M8 5v1m4-3v1m4 1v1"/></svg><span class="nav-label">Aniversários</span></button>
+   <button data-page="categories" class="nav-secondary" aria-label="Categorias"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h8l10 10-7 7L3 10z"/><circle cx="7.5" cy="8" r="1"/></svg><span class="nav-label">Categorias</span></button>
+   <button id="more-toggle" class="mobile-only mobile-more-toggle" aria-label="Mais opções" aria-expanded="false" aria-controls="more-menu"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Mais</span></button>
   </nav>
+  <div id="more-menu" class="mobile-only mobile-popover more-popover" hidden>
+   <button data-page="birthdays"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16v8H4zM4 16h16M8 12V8m4 4V6m4 6V8M8 5v1m4-3v1m4 1v1"/></svg>Aniversários</button>
+   <button data-page="categories"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h8l10 10-7 7L3 10z"/><circle cx="7.5" cy="8" r="1"/></svg>Categorias</button>
+  </div>
   <div class="side-footer"><small id="family-name"></small><button id="logout" class="secondary">Sair</button></div>
  </aside>
  <div class="main-wrap">
   <header class="topbar">
-   <div><p id="date-today" class="eyebrow"></p><h1 id="greeting">AgendaJePa</h1></div>
-   <div class="top-actions"><span id="sync-status" role="status"></span><button id="refresh" class="secondary" title="Atualizar dados">↻ Atualizar</button><button id="quick-add" class="primary">+ Novo evento</button></div>
+   <div class="desktop-only"><p id="date-today" class="eyebrow"></p><h1 id="greeting">AgendaJePa</h1></div>
+   <div class="top-actions desktop-only"><span id="sync-status" role="status"></span><button id="refresh" class="secondary" title="Atualizar dados">↻ Atualizar</button><button id="quick-add" class="primary">+ Novo evento</button></div>
+   <div class="mobile-only mobile-account">
+    <button id="account-toggle" class="account-toggle" aria-expanded="false" aria-controls="account-menu"><span id="mobile-greeting">AgendaJePa</span><span class="account-chevron" aria-hidden="true">⌄</span></button>
+    <time id="mobile-date"></time>
+    <div id="account-menu" class="mobile-popover account-popover" hidden>
+     <small id="mobile-sync-status" role="status"></small>
+     <button id="mobile-refresh">↻ Atualizar</button>
+     <button id="mobile-logout">Sair</button>
+    </div>
+   </div>
   </header>
   <main id="content" aria-live="polite"></main>
  </div>
 </div>
 <dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="plain" aria-label="Fechar">×</button></div><div id="modal-content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script type="module" src="./app.js?v=0.2.4"></script>
+<script type="module" src="./app.js?v=0.2.5"></script>
 </body>
 </html>

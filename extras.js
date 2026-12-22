@@ -1,48 +1,10 @@
+import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
 import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { key,format,monthNames } from './dates.js';
 import { renderDailyVerse } from './verses.js';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,badgeVisibility,color,ink } from './ui.js';
 
-const goalCats=['Família','Casal','Saúde','Espiritual','Trabalho/Estudos','Lazer','Outras'];
-let faithMode='gratitude',goalFilter='all';
-export function openGoal(ctx,g=null){
- const title=input('text',g?.title,'Ex.: Viajar em família');title.required=true;
- const desc=textarea(g?.description);
- const category=select(goalCats.map(s=>[s,s]),g?.category||'Família');
- const start=input('date',g?.start_date||key()),due=input('date',g?.due_date||'');
- const progress=input('number',g?.progress??0);progress.min=0;progress.max=100;progress.step=1;progress.required=true;
- const vis=visibility(g,userId);
- form(g?'Editar meta':'Nova meta',[field('Meta',title),field('Área',category),fields(field('Início',start),field('Prazo',due)),field('Progresso (%)',progress),field('Observações',desc),vis.label],async()=>{
-  if(!title.value.trim())throw Error('Informe o título.');
-  if(start.value&&due.value&&due.value<start.value)throw Error('Prazo inválido.');
-  const p=Number(progress.value);
-  const data={title:title.value.trim(),description:desc.value.trim()||null,category:category.value,start_date:start.value||null,due_date:due.value||null,progress:p,
-    status:p===100?'completed':p>0?'in_progress':'pending',completed_at:p===100?(g?.completed_at||new Date().toISOString()):null,visibility:visValue(vis)};
-  if(g)await updateRow('goals',g,data);else await createRow('goals',data);
-  await ctx.refresh();ctx.toast('Meta salva.');
- });
-}
-export function renderGoals(ctx,root){
- const all=ctx.data.goals.filter(g=>g.status!=='cancelled');const done=all.filter(g=>g.status==='completed'||g.progress===100).length;
- const hero=el('div','hero');const info=el('div');info.append(el('h2','','Metas'),el('p','',done+' de '+all.length+' metas concluídas'));hero.append(info,el('span','floral','◎'));root.append(hero);
- const filter=select([['all','Todas'],['pending','Pendentes'],['completed','Concluídas'],['private','Minhas privadas']],goalFilter);
- filter.onchange=()=>{goalFilter=filter.value;ctx.render()};
- const list=panel(heading('Minhas metas e do casal',button('+ Nova meta',()=>openGoal(ctx),'primary')),filter);
- const chosen=all.filter(g=>goalFilter==='all'||goalFilter==='private'&&g.visibility==='private'||goalFilter==='completed'&&(g.status==='completed'||g.progress===100)||goalFilter==='pending'&&g.progress<100);
- if(!chosen.length)list.append(empty('Nenhuma meta encontrada.'));
- for(const g of chosen.sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999'))){
-  const it=el('div','item');const info=el('div','item-info');const title=el('strong','',g.title);
-  if(g.progress===100)title.style.textDecoration='line-through';
-  info.append(title,el('small','',[g.category,g.due_date?'Até '+format(g.due_date):'',badgeVisibility(g)].filter(Boolean).join(' · ')));
-  const track=el('div','progress goal-progress');const fill=el('div');fill.style.width=Math.max(0,Math.min(100,g.progress))+'%';track.append(fill);info.append(track,el('small','',g.progress+'%'));
-  it.append(button(g.progress===100?'✓':'○',()=>ctx.run(async()=>{
-   const completed=g.progress!==100;
-   await updateRow('goals',g,{progress:completed?100:0,status:completed?'completed':'pending',completed_at:completed?new Date().toISOString():null});await ctx.refresh();
-  }),'secondary icon-button'),info,button('Editar',()=>openGoal(ctx,g)),button('Excluir',()=>ctx.run(async()=>{if(confirm('Excluir esta meta?')){await deleteRow('goals',g);await ctx.refresh()}}),'danger'));
-  list.append(it);
- }
- root.append(list)
-}
+let faithMode='gratitude',faithYear='all',faithMonth='all',faithPrivacy='all',birthdayMonth='all',categoryState='all';
 
 export function openBirthday(ctx,b=null){
  const name=input('text',b?.name,'Nome do aniversariante');name.required=true;
@@ -60,8 +22,12 @@ export function openBirthday(ctx,b=null){
  });
 }
 export function renderBirthdays(ctx,root){
- const list=panel(heading('Aniversariantes',button('+ Aniversariante',()=>openBirthday(ctx),'primary')));
- const birthdays=ctx.data.birthdays.slice().sort((a,b)=>a.birth_month-b.birth_month||a.birth_day-b.birth_day);
+ const month=select([['all','Todos os meses'],...monthNames.map((m,i)=>[String(i+1),m])],birthdayMonth);
+ month.setAttribute('aria-label','Filtrar mês de aniversário');month.onchange=()=>{birthdayMonth=month.value;ctx.render()};
+ const desk=el('div','filter-row');desk.append(month);
+ root.append(mobileToolbar({items:[filterItem('Mês',month)],apply:([m])=>{birthdayMonth=m;ctx.render()},primaryLabel:'+ Aniversariante',primary:()=>openBirthday(ctx)}));
+ const list=panel(heading('Aniversariantes',desktopOnly(button('+ Aniversariante',()=>openBirthday(ctx),'primary'))),desktopOnly(desk));
+ const birthdays=ctx.data.birthdays.filter(b=>birthdayMonth==='all'||Number(birthdayMonth)===b.birth_month).sort((a,b)=>a.birth_month-b.birth_month||a.birth_day-b.birth_day);
  if(!birthdays.length)list.append(empty('Nenhum aniversariante cadastrado.'));
  let last=0;
  for(const b of birthdays){
@@ -87,8 +53,14 @@ export function openCategory(ctx,c=null){
  });
 }
 export function renderCategories(ctx,root){
- const list=panel(heading('Categorias de eventos',button('+ Categoria',()=>openCategory(ctx),'primary')));
- for(const c of ctx.data.categories.slice().sort((a,b)=>a.sort_order-b.sort_order)){
+ const state=select([['all','Todas as categorias'],['active','Ativas'],['inactive','Inativas']],categoryState);
+ state.setAttribute('aria-label','Filtrar situação de categoria');state.onchange=()=>{categoryState=state.value;ctx.render()};
+ const desk=el('div','filter-row');desk.append(state);
+ root.append(mobileToolbar({items:[filterItem('Situação',state)],apply:([v])=>{categoryState=v;ctx.render()},primaryLabel:'+ Nova categoria',primary:()=>openCategory(ctx)}));
+ const list=panel(heading('Categorias de eventos',desktopOnly(button('+ Categoria',()=>openCategory(ctx),'primary'))),desktopOnly(desk));
+ const visible=ctx.data.categories.filter(c=>categoryState==='all'||(categoryState==='active'?c.active!==false:c.active===false)).sort((a,b)=>a.sort_order-b.sort_order);
+ if(!visible.length)list.append(empty('Nenhuma categoria encontrada.'));
+ for(const c of visible){
   const it=el('div','item');const mark=el('span','tag',c.name);const clr=color(c.color);mark.style.background=clr;mark.style.color=ink(clr);
   const info=el('div','item-info');info.append(mark,el('small','',clr+' · '+(c.active?'Ativa':'Inativa')));
   it.append(info,button('Editar',()=>openCategory(ctx,c)));list.append(it)
@@ -115,12 +87,23 @@ function openFaith(ctx,mode,record=null){
  });
 }
 export function renderFaith(ctx,root){
- const hero=el('div','hero');const intro=el('div');intro.append(el('h2','','Fé'),el('p','','Um espaço para agradecer e registrar sua caminhada com Deus.'));hero.append(intro,el('span','floral','✿'));root.append(hero);
- root.append(renderDailyVerse(ctx));
- const switches=el('div','view-buttons');
- switches.append(button('Gratidão',()=>{faithMode='gratitude';ctx.render()},faithMode==='gratitude'?'active':''),button('Diário espiritual',()=>{faithMode='spiritual_diary';ctx.render()},faithMode==='spiritual_diary'?'active':''));
- const table=faithMode;const list=panel(heading(faithMode==='gratitude'?'Gratidão':'Diário espiritual',button('+ Registrar',()=>openFaith(ctx,faithMode),'primary')),switches);
- const records=ctx.data[table].slice().sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.created_at.localeCompare(a.created_at));
+ const years=new Set([String(key().slice(0,4)),...[...ctx.data.gratitude,...ctx.data.spiritual_diary].map(r=>r.entry_date.slice(0,4))]);if(faithYear!=='all')years.add(faithYear);
+ const year=select([['all','Todos os anos'],...[...years].sort((a,b)=>Number(b)-Number(a)).map(y=>[y,y])],faithYear);
+ const month=select([['all','Todos os meses'],...monthNames.map((m,i)=>[String(i+1),m])],faithMonth);
+ const privacy=select([['all','Todos os registros'],['shared','Compartilhados'],['private','Meus privados']],faithPrivacy);
+ year.setAttribute('aria-label','Filtrar ano');month.setAttribute('aria-label','Filtrar mês');privacy.setAttribute('aria-label','Filtrar visibilidade');
+ year.onchange=()=>{faithYear=year.value;ctx.render()};month.onchange=()=>{faithMonth=month.value;ctx.render()};privacy.onchange=()=>{faithPrivacy=privacy.value;ctx.render()};
+ const tools=mobileToolbar({items:[filterItem('Ano',year),filterItem('Mês',month),filterItem('Visibilidade',privacy)],apply:([y,m,v])=>{faithYear=y;faithMonth=m;faithPrivacy=v;ctx.render()},primaryLabel:faithMode==='gratitude'?'+ Gratidão':'+ Reflexão',primary:()=>openFaith(ctx,faithMode)});
+ function modeButtons(){
+  const switches=el('div','view-buttons faith-switch');
+  switches.append(button('Gratidão',()=>{faithMode='gratitude';ctx.render()},faithMode==='gratitude'?'active':''),button('Diário espiritual',()=>{faithMode='spiritual_diary';ctx.render()},faithMode==='spiritual_diary'?'active':''));
+  return switches;
+ }
+ root.append(tools,mobileOnly(modeButtons()),renderDailyVerse(ctx));
+ const table=faithMode;
+ const filterRow=el('div','filter-row');filterRow.append(year,month,privacy);
+ const list=panel(heading(faithMode==='gratitude'?'Gratidão':'Diário espiritual',desktopOnly(button('+ Registrar',()=>openFaith(ctx,faithMode),'primary'))),desktopOnly(modeButtons()),desktopOnly(filterRow));
+ const records=ctx.data[table].filter(r=>(faithYear==='all'||r.entry_date.slice(0,4)===faithYear)&&(faithMonth==='all'||Number(r.entry_date.slice(5,7))===Number(faithMonth))&&(faithPrivacy==='all'||r.visibility===faithPrivacy)).sort((a,b)=>b.entry_date.localeCompare(a.entry_date)||b.created_at.localeCompare(a.created_at));
  if(!records.length)list.append(empty('Nenhum registro ainda.'));
  for(const r of records){
   const it=el('div','item');const info=el('div','item-info');info.append(el('small','',format(r.entry_date,{day:'numeric',month:'long',year:'numeric'})+' · '+badgeVisibility(r)));

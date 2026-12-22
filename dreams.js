@@ -1,3 +1,4 @@
+import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
 import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { format,key } from './dates.js';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,check,visibility,visValue,badgeVisibility,modal } from './ui.js';
@@ -117,8 +118,11 @@ export function renderDreams(ctx,root){
  actions.append(button('▶ Apresentar sonhos',()=>openDreamSlideshow(pending),'secondary'),button('+ Novo sonho',()=>openDream(ctx),'primary'));
  // Usa children para compatibilidade com navegadores e testes.
  actions.children[0].disabled=pending.length===0;
- toolbar.append(picker,actions);root.append(toolbar);
- const current=panel(heading('Sonhos a realizar',el('small','',String(pending.length))));
+ toolbar.append(picker,actions);
+ root.append(mobileToolbar({items:[filterItem('Visibilidade',picker)],apply:([v])=>{filter=v;ctx.render()},primaryLabel:'+ Novo sonho',primary:()=>openDream(ctx)}),desktopOnly(toolbar));
+ const pendingActions=row();pendingActions.append(el('small','',String(pending.length)));
+ if(pending.length)pendingActions.append(mobileOnly(button('▶ Apresentar',()=>openDreamSlideshow(pending),'secondary mobile-present')));
+ const current=panel(heading('Sonhos a realizar',pendingActions));
  current.append(pending.length?grid(ctx,pending):empty('Nenhum sonho pendente.'));root.append(current);
  const completed=panel(heading('Sonhos realizados',el('small','',String(realized.length))));
  completed.append(realized.length?grid(ctx,realized):empty('Ainda não há sonhos realizados.'));root.append(completed);

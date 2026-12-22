@@ -1,3 +1,4 @@
+import { mobileToolbar,filterItem,desktopOnly,mobileOnly } from './mobile-tools.js?v=0.2.5';
 import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { key,addDays,monthStart,monthEnd,moveMonth,dayOfWeek,firstWeekDay,dateRange,format,occurrences,birthdayOccurrences } from './dates.js';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility,check } from './ui.js';
@@ -108,9 +109,10 @@ function dayCell(ctx,date,all,other=false){
 
 export function renderCalendar(ctx,root){
  const [first,last]=range();
- const top=el('div','toolbar');
+ const top=el('div','toolbar calendar-toolbar');
  const nav=row(button('‹',()=>move(ctx,-1),'secondary icon-button'),el('h2','',viewTitle(first,last)),button('›',()=>move(ctx,1),'secondary icon-button'),button('Hoje',()=>{selected=key();ctx.render()}));
- const switches=el('div','view-buttons');
+ nav.classList.add('calendar-nav');
+ const switches=el('div','view-buttons calendar-views');
  for(const [id,name] of [['month','Mês'],['week','Semana'],['day','Dia'],['list','Lista']]){
   const b=button(name,()=>{view=id;ctx.render()},id===view?'active':'');b.setAttribute('aria-pressed',String(id===view));switches.append(b)
  }
@@ -123,7 +125,8 @@ export function renderCalendar(ctx,root){
  p.setAttribute('aria-label','Filtrar visibilidade');p.onchange=()=>{privacy=p.value;ctx.render()};
  const f=select([['all','Todas as situações'],['pending','Pendentes'],['completed','Concluídos'],['cancelled','Cancelados']],completionFilter);
  f.setAttribute('aria-label','Filtrar conclusão');f.onchange=()=>{completionFilter=f.value;ctx.render()};filters.append(c,p,f);
- root.append(top,filters);
+ const tools=mobileToolbar({items:[filterItem('Categoria',c),filterItem('Visibilidade',p),filterItem('Situação',f)],apply:([cat,vis,state])=>{filter=cat;privacy=vis;completionFilter=state;ctx.render()},primaryLabel:'+ Novo evento',primary:()=>openEvent(ctx)});
+ root.append(tools,top,desktopOnly(filters));
  if(view==='month'||view==='week'){
   const layout=el('div','calendar-layout'), grid=el('div','calendar-grid'+(view==='week'?' week-grid':''));
   const start=view==='month'?firstWeekDay(first):first;
@@ -131,14 +134,14 @@ export function renderCalendar(ctx,root){
   const all=getOccurrences(ctx,start,end);
   weekdays.forEach(w=>grid.append(el('div','weekday',w)));
   dateRange(start,end).forEach(d=>grid.append(dayCell(ctx,d,all,view==='month'&&d.slice(0,7)!==first.slice(0,7))));
-  const daily=panel(heading(format(selected),button('+ Novo',()=>openEvent(ctx),'primary')));
+  const daily=panel(heading(format(selected),desktopOnly(button('+ Novo',()=>openEvent(ctx),'primary'))));
   const matched=all.filter(o=>activeOn(o,selected));
   if(!matched.length)daily.append(empty('Nenhum compromisso neste dia.'));
   else matched.forEach(o=>daily.append(renderRow(ctx,o)));
   layout.append(panel(grid),daily);root.append(layout);
  }else {
   const all=getOccurrences(ctx,first,last);
-  const list=panel(heading(view==='day'?'Compromissos':'Eventos do mês',button('+ Novo',()=>openEvent(ctx),'primary')));
+  const list=panel(heading(view==='day'?'Compromissos':'Eventos do mês',desktopOnly(button('+ Novo',()=>openEvent(ctx),'primary'))));
   if(!all.length)list.append(empty('Nenhum compromisso neste período.'));
   if(view==='day')all.forEach(o=>list.append(renderRow(ctx,o)));
   else{

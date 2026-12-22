@@ -66,3 +66,70 @@ dialog.slideshow-dialog:not([open]){display:none}
 .dream-slide-no-photo{text-align:center;font-family:Georgia,serif;font-size:clamp(1.8rem,7vw,4.8rem);font-weight:600;line-height:1.2;max-width:90%;padding:20px;color:#dce9d9;overflow-wrap:anywhere;max-height:100%;overflow:auto}
 @media(max-width:720px){.dream-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dream-card-body{padding:9px;gap:6px}.dream-title{font-size:.93rem;min-width:0;flex-basis:100%}.dream-cover{min-height:90px}.dream-check{font-size:.74rem}.dream-check input{width:22px;height:22px}.dream-card .row button{font-size:.72rem;padding:5px 7px}.dream-toolbar .row{gap:5px}.dream-toolbar .row button{font-size:.82rem;padding:7px 10px}.dream-description{font-size:.77rem}}
 @media(max-width:350px){.dream-grid{grid-template-columns:1fr}}
+
+/* v0.2.5 — mobile-first sem alterar a estrutura desktop. */
+.mobile-only{display:none!important}
+.nav-icon{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+.nav-label-short{display:none}
+.mobile-popover button{text-align:left;justify-content:flex-start;display:flex;align-items:center;gap:8px}
+@media(max-width:720px){
+ .desktop-only{display:none!important}
+ .mobile-only:not([hidden]){display:flex!important}
+ /* Cabeçalho em uma única linha; status e sessão no menu do nome. */
+ .topbar{display:block;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));padding-top:env(safe-area-inset-top);min-height:48px}
+ .mobile-account{position:relative;align-items:center;justify-content:space-between;min-height:48px;gap:8px;width:100%;min-width:0}
+ .account-toggle{display:flex;align-items:center;gap:6px;min-width:0;max-width:65%;padding:4px 0;background:transparent;font-size:1.02rem;font-weight:750;min-height:42px;white-space:nowrap;color:#273b30}
+ #mobile-greeting{overflow:hidden;text-overflow:ellipsis;min-width:0;white-space:nowrap}
+ .account-chevron{flex-shrink:0;color:var(--muted);font-size:1.15rem}
+ #mobile-date{flex-shrink:0;font-size:.72rem;color:var(--muted);white-space:nowrap}
+ .mobile-popover{position:absolute;display:flex;flex-direction:column;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 25px #253e3029;padding:8px;z-index:10;min-width:164px}
+ .account-popover{top:calc(100% + 3px);left:0;max-width:min(78vw,250px)}
+ .mobile-popover button{background:transparent;min-height:42px;padding:7px 9px;text-align:left;font-size:.88rem}
+ .mobile-popover button:hover,.mobile-popover button.active{background:var(--light)}
+ #mobile-sync-status{padding:5px 8px;font-size:.72rem}
+ /* Uma faixa curta de ações/filtros por tela. */
+ main{padding:9px 9px calc(86px + env(safe-area-inset-bottom));gap:10px}
+ .mobile-tools{flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+ .mobile-tools button{min-height:40px;font-size:.82rem;line-height:1.2;padding:8px 11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .mobile-filter-button{flex:0 1 auto}
+ .mobile-primary-button{margin-left:auto;flex:0 1 auto}
+ .mobile-filter-form .field{margin-top:12px}
+ .mobile-filter-actions button{min-height:44px}
+ .mobile-present{font-size:.75rem;min-height:36px;padding:6px 9px}
+ /* Agenda: navegação, período e visualização sem o bloco grande de selects. */
+ .calendar-toolbar{display:grid;gap:7px;min-width:0}
+ .calendar-nav{flex-wrap:nowrap;gap:5px;justify-content:space-between;width:100%;min-width:0}
+ .calendar-nav h2{font-size:1rem;line-height:1.2;min-width:0;flex:1;text-align:center}
+ .calendar-nav button{padding:5px 8px;min-height:34px;min-width:34px;font-size:.81rem;flex-shrink:0}
+ .calendar-views,.faith-switch{width:100%;justify-content:space-between}
+ .calendar-views button,.faith-switch button{flex:1;min-width:0;white-space:nowrap;padding:6px 4px;min-height:33px}
+ .panel{padding:10px;min-width:0}
+ .section-head h2{font-size:1.04rem}
+ .photo-caption strong{font-size:.89rem}
+ .photo-caption small{font-size:.72rem}
+ .photo-caption{padding:8px;gap:5px}
+ .photo-caption button{min-height:34px}
+ /* Cinco destinos principais e Mais: todos visíveis, sem rolagem horizontal. */
+ .sidebar{padding:4px max(3px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left));overflow:visible}
+ .sidebar nav{display:flex;overflow:visible;gap:2px;width:100%;margin:0}
+ .sidebar nav .nav-secondary{display:none!important}
+ .sidebar nav button{flex:1 1 0;min-width:0;min-height:53px;gap:3px;padding:6px 1px;border-radius:9px;justify-content:center;align-items:center;text-align:center}
+ .sidebar nav .nav-icon{width:21px;height:21px}
+ .sidebar nav span{font-size:.64rem;line-height:1.1;white-space:nowrap}
+ .sidebar nav .mobile-more-toggle{flex-direction:column;justify-content:center;align-items:center}
+ .more-popover{bottom:calc(100% + 5px);right:7px}
+ .more-popover .nav-icon{width:18px;height:18px}
+ #toast{bottom:calc(70px + env(safe-area-inset-bottom))}
+}
+@media(max-width:440px){
+ .sidebar nav .nav-label-full{display:none}
+ .sidebar nav .nav-label-short{display:inline}
+}
+@media(max-width:350px){
+ .mobile-tools button{font-size:.75rem;padding:7px 8px}
+ #mobile-date{font-size:.67rem}
+ .sidebar nav span{font-size:.6rem}
+ .calendar-nav h2{font-size:.88rem}
+ .calendar-nav button{min-width:30px;padding:4px 6px}
+}
+[hidden]{display:none!important}
