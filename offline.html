@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#405C47">
+<title>AgendaJePa — Sem conexão</title>
+<style>
+*{box-sizing:border-box}html{background:#f8f7f0;color:#273b30;font-family:system-ui,-apple-system,sans-serif}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px}
+main{width:min(100%,380px);text-align:center}span{display:block;color:#405c47;font-size:3rem;line-height:1.1}
+h1{font-size:1.5rem;margin:12px 0}p{line-height:1.55;color:#68786b}button{font:inherit;font-weight:650;color:white;background:#405c47;border:0;border-radius:10px;padding:12px 20px;min-height:44px;margin-top:8px;cursor:pointer}button:focus-visible{outline:3px solid #829b85;outline-offset:3px}
+</style>
+</head>
+<body>
+<main><span aria-hidden="true">✿</span><h1>Sem conexão</h1><p>Conecte-se à internet para consultar e atualizar a AgendaJePa. Seus registros continuam salvos na nuvem.</p><button id="retry" type="button">Tentar novamente</button></main>
+<script>document.getElementById('retry').onclick=()=>location.reload();window.addEventListener('online',()=>location.reload());</script>
+</body>
+</html>

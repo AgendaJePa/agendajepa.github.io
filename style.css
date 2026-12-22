@@ -197,3 +197,12 @@ dialog.slideshow-dialog:not([open]){display:none}
  .calendar-nav .calendar-period{font-size:.81rem}
  .calendar-action-line,.context-actions{gap:3px}
 }
+
+/* v0.3.0 — instalação na tela inicial, sem ocupar a barra de navegação. */
+.install-login{display:block;margin:12px auto 0;font-size:.86rem}
+#install-dialog{max-width:min(420px,94vw)}
+#install-instructions{margin-top:14px;line-height:1.55;font-size:.92rem}
+#install-instructions p{margin:10px 0}
+#install-instructions ol{padding-left:1.4rem;margin:10px 0}
+#install-instructions li{margin-bottom:5px}
+#install-dialog .actions button{min-height:44px}

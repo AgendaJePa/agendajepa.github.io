@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#405C47">
 <title>AgendaJePa</title>
-<link rel="stylesheet" href="./style.css?v=0.2.6">
+<meta name="description" content="Agenda familiar, fotos, sonhos e fé.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AgendaJePa">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="stylesheet" href="./style.css?v=0.3.0">
 </head>
 <body>
 <section id="login" class="login-page">
@@ -16,6 +23,7 @@
   <p id="login-status" role="status">Verificando sua sessão...</p>
   <button id="sign-in" class="primary" hidden>Entrar com Google</button>
   <button id="sign-out-blocked" class="secondary" hidden>Sair</button>
+  <button id="install-login" class="secondary install-login" hidden>Instalar aplicativo</button>
  </div>
 </section>
 <div id="app" hidden>
@@ -45,6 +53,7 @@
     <div id="account-menu" class="mobile-popover account-popover" hidden>
      <small id="mobile-sync-status" role="status"></small>
      <button id="mobile-refresh">↻ Atualizar</button>
+     <button id="install-account" hidden>Instalar aplicativo</button>
      <button id="mobile-logout">Sair</button>
     </div>
    </div>
@@ -54,6 +63,12 @@
 </div>
 <dialog id="modal"><div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" class="plain" aria-label="Fechar">×</button></div><div id="modal-content"></div></dialog>
 <div id="toast" role="status" hidden></div>
+<dialog id="install-dialog" aria-labelledby="install-title">
+ <div class="modal-head"><h2 id="install-title">Instalar AgendaJePa</h2><button id="install-close" class="plain" aria-label="Fechar">×</button></div>
+ <div id="install-instructions"></div>
+ <div class="actions"><button id="install-ok" class="primary">Entendi</button></div>
+</dialog>
+<script defer src="./pwa.js?v=0.3.0"></script>
 <script type="module" src="./app.js?v=0.2.6"></script>
 </body>
 </html>
