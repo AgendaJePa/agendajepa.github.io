@@ -2,93 +2,815 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Agenda - Login</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#405C47">
+<title>AgendaJePa</title>
 
-    <style>
-        body {
-            background: #F8F7F0;
-            color: #405C47;
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding: 60px 20px;
-        }
+<style>
+* { box-sizing: border-box; }
 
-        button {
-            padding: 14px 24px;
-            background: #405C47;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            cursor: pointer;
-        }
+[hidden] { display: none !important; }
 
-        #status {
-            margin: 25px 0;
-        }
-    </style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #F8F7F0;
+    color: #405C47;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 15px;
+}
+
+.primary {
+    background: #405C47;
+    color: white;
+}
+
+.secondary {
+    background: #E3EBDF;
+    color: #405C47;
+}
+
+header {
+    background: white;
+    padding: 18px;
+    border-bottom: 1px solid #DCE7DB;
+}
+
+.header-content {
+    max-width: 1200px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+h1 { margin: 0; font-size: 26px; }
+h2 { margin: 0; font-size: 20px; }
+
+small { color: #647F66; }
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 18px;
+}
+
+.login-screen {
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.login-screen h1 { font-size: 42px; }
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.navigation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.weekday {
+    text-align: center;
+    padding: 8px 0;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.day {
+    min-height: 100px;
+    background: white;
+    border: 1px solid #E3EBDF;
+    border-radius: 8px;
+    padding: 7px;
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.day.other {
+    background: #EFEEE8;
+    color: #A8ADA5;
+}
+
+.day.selected {
+    border: 2px solid #405C47;
+    background: #E3EBDF;
+}
+
+.day.today .day-number {
+    background: #405C47;
+    color: white;
+    border-radius: 20px;
+    padding: 4px 7px;
+}
+
+.day-number {
+    display: inline-block;
+    font-weight: bold;
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+.event-chip {
+    border-radius: 4px;
+    font-size: 11px;
+    padding: 4px;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.panel {
+    background: white;
+    padding: 18px;
+    border-radius: 14px;
+    margin-top: 18px;
+    border: 1px solid #E3EBDF;
+}
+
+.event-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #E9ECE7;
+    padding: 12px 0;
+}
+
+.event-color {
+    width: 6px;
+    min-height: 38px;
+    border-radius: 6px;
+    align-self: stretch;
+}
+
+.event-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+dialog {
+    border: 0;
+    border-radius: 18px;
+    padding: 24px;
+    width: min(520px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    color: #405C47;
+}
+
+dialog::backdrop {
+    background: rgba(21, 35, 25, .45);
+}
+
+label {
+    display: block;
+    margin-top: 16px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+input:not([type="checkbox"]) {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #CED8CA;
+    border-radius: 9px;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.categories {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+.category-button {
+    border: 2px solid transparent;
+    font-size: 12px;
+    padding: 10px 4px;
+}
+
+.category-button.active {
+    outline: 2px solid #405C47;
+    outline-offset: 2px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 20px;
+}
+
+#message {
+    font-size: 13px;
+    margin: 10px 0;
+    color: #A33A32;
+}
+
+@media(max-width: 600px) {
+    main { padding: 10px; }
+
+    .calendar { gap: 3px; }
+
+    .day {
+        min-height: 74px;
+        padding: 4px;
+    }
+
+    .event-chip { font-size: 9px; }
+
+    h2 { font-size: 17px; }
+
+    .panel { padding: 13px; }
+}
+</style>
 </head>
+
 <body>
 
-    <h1>🌿 Agenda</h1>
+<section id="loginScreen" class="login-screen">
+    <h1>🌿 AgendaJePa</h1>
     <p>Planejar. Viver. Agradecer.</p>
+    <p id="loginMessage">Verificando sessão...</p>
 
-    <p id="status">Verificando sessão...</p>
+    <button id="loginButton" class="primary" hidden>
+        Entrar com Google
+    </button>
 
-    <button id="login" hidden>Entrar com Google</button>
-    <button id="logout" hidden>Sair</button>
+    <button id="blockedLogout" class="secondary" hidden>
+        Sair
+    </button>
+</section>
 
-    <script type="module">
-        import { supabase } from './supabase.js';
+<div id="workspace" hidden>
 
-        const status = document.getElementById('status');
-        const login = document.getElementById('login');
-        const logout = document.getElementById('logout');
+    <header>
+        <div class="header-content">
+            <div>
+                <h1>🌿 AgendaJePa</h1>
+                <small id="greeting"></small>
+            </div>
 
+            <button id="logoutButton" class="secondary">
+                Sair
+            </button>
+        </div>
+    </header>
+
+    <main>
+
+        <div class="toolbar">
+            <div class="navigation">
+                <button id="previous" class="secondary">‹</button>
+                <h2 id="monthTitle"></h2>
+                <button id="next" class="secondary">›</button>
+            </div>
+
+            <button id="today" class="secondary">Hoje</button>
+
+            <button id="addEvent" class="primary">
+                + Novo evento
+            </button>
+        </div>
+
+        <p id="message"></p>
+
+        <div id="calendar" class="calendar"></div>
+
+        <section class="panel">
+            <h2 id="selectedDate"></h2>
+            <div id="eventList"></div>
+        </section>
+
+    </main>
+</div>
+
+<dialog id="eventDialog">
+
+    <form id="eventForm">
+        <h2>Novo evento</h2>
+
+        <label for="eventTitle">O que vamos fazer?</label>
+        <input id="eventTitle" required
+            placeholder="Ex.: Almoço em família">
+
+        <div class="fields">
+            <div>
+                <label for="eventDate">Data</label>
+                <input id="eventDate" type="date" required>
+            </div>
+
+            <div>
+                <label for="eventTime">Horário opcional</label>
+                <input id="eventTime" type="time">
+            </div>
+        </div>
+
+        <label>Categoria</label>
+        <div id="categoryButtons" class="categories"></div>
+
+        <label>
+            <input id="privateEvent" type="checkbox">
+            Somente eu posso visualizar
+        </label>
+
+        <p id="formMessage"></p>
+
+        <div class="actions">
+            <button id="cancel" type="button" class="secondary">
+                Cancelar
+            </button>
+
+            <button id="saveEvent" class="primary" type="submit">
+                Salvar evento
+            </button>
+        </div>
+
+    </form>
+</dialog>
+
+<script type="module">
+
+import { supabase } from './supabase.js';
+
+const $ = id => document.getElementById(id);
+
+let familyId;
+let categories = [];
+let events = [];
+let categoryId = null;
+let selected = dateKey(new Date());
+let month = new Date();
+let loadVersion = 0;
+
+month = new Date(month.getFullYear(), month.getMonth(), 1);
+
+function dateKey(date) {
+    return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, '0'),
+        String(date.getDate()).padStart(2, '0')
+    ].join('-');
+}
+
+function localDate(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d);
+}
+
+function categoryFor(event) {
+    return categories.find(c => c.id === event.category_id);
+}
+
+function safeColor(color) {
+    return /^#[0-9a-f]{6}$/i.test(color || '')
+        ? color : '#64748B';
+}
+
+function textColor(color) {
+    const rgb = color.slice(1).match(/.{2}/g).map(
+        c => parseInt(c, 16) / 255
+    );
+
+    const linear = rgb.map(v =>
+        v <= 0.04045
+            ? v / 12.92
+            : Math.pow((v + 0.055) / 1.055, 2.4)
+    );
+
+    const luminance =
+        linear[0] * 0.2126 +
+        linear[1] * 0.7152 +
+        linear[2] * 0.0722;
+
+    return luminance > 0.179 ? '#000000' : '#FFFFFF';
+}
+
+function make(tag, className, value) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (value !== undefined) element.textContent = value;
+    return element;
+}
+
+function eventsOnDay(key) {
+    return events.filter(event =>
+        event.start_date <= key &&
+        (event.end_date || event.start_date) >= key
+    );
+}
+
+// AUTHENTICAÇÃO E AUTORIZAÇÃO
+
+$('loginButton').onclick = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+            redirectTo: location.origin + location.pathname,
+            queryParams: { prompt: 'select_account' }
+        }
+    });
+
+    if (error) $('loginMessage').textContent = error.message;
+};
+
+async function logout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+        alert(error.message);
+    } else {
+        location.reload();
+    }
+}
+
+$('logoutButton').onclick = logout;
+$('blockedLogout').onclick = logout;
+
+async function init() {
+    try {
         const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
 
-        if (error) {
-            status.textContent = error.message;
-        } else if (data.session) {
-            status.textContent =
-                'Login realizado com sucesso!';
-            logout.hidden = false;
-        } else {
-            status.textContent = 'Entre com sua conta Google';
-            login.hidden = false;
+        if (!data.session) {
+            $('loginMessage').textContent = 'Entre com sua conta Google';
+            $('loginButton').hidden = false;
+            return;
         }
 
-        login.onclick = async () => {
-            const { error } =
-                await supabase.auth.signInWithOAuth({
-                    provider: 'google',
-                    options: {
-                        redirectTo: 
-                            window.location.origin + 
-                            window.location.pathname,
-                        queryParams: {
-                            prompt: 'select_account'
-                        }
-                    }
-                });
+        const result = await supabase.auth.getUser();
 
-            if (error) {
-                status.textContent = error.message;
-            }
-        };
+        if (result.error) throw result.error;
 
-        logout.onclick = async () => {
-            const { error } = await supabase.auth.signOut();
+        const user = result.data.user;
 
-            if (error) {
-                status.textContent = error.message;
+        const member = await supabase
+            .from('family_members')
+            .select('family_id')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+        if (member.error) throw member.error;
+
+        if (!member.data) {
+            $('loginMessage').textContent =
+                'Sua conta aguarda autorização.';
+            $('blockedLogout').hidden = false;
+            return;
+        }
+
+        familyId = member.data.family_id;
+
+        const profile = await supabase
+            .from('profiles')
+            .select('full_name')
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (profile.error) throw profile.error;
+
+        $('greeting').textContent =
+            'Olá, ' + (profile.data?.full_name || 'usuário') + '!';
+
+        const resultCategories = await supabase
+            .from('categories')
+            .select('*')
+            .eq('family_id', familyId)
+            .order('sort_order');
+
+        if (resultCategories.error) throw resultCategories.error;
+
+        categories = resultCategories.data || [];
+
+        $('loginScreen').hidden = true;
+        $('workspace').hidden = false;
+
+        await loadEvents();
+
+    } catch (error) {
+        $('loginMessage').textContent = error.message;
+        $('blockedLogout').hidden = false;
+    }
+}
+
+// CARREGAR EVENTOS DO BANCO
+
+async function loadEvents() {
+    const requestVersion = ++loadVersion;
+
+    const first = dateKey(month);
+
+    const last = dateKey(new Date(
+        month.getFullYear(), month.getMonth() + 1, 0
+    ));
+
+    $('message').textContent = '';
+
+    const { data, error } = await supabase
+        .from('events')
+        .select('*')
+        .eq('family_id', familyId)
+        .is('deleted_at', null)
+        .lte('start_date', last)
+        .or(
+            `and(end_date.is.null,start_date.gte.${first}),end_date.gte.${first}`
+        )
+        .order('start_date')
+        .order('start_time');
+
+    if (requestVersion !== loadVersion) return;
+
+    if (error) {
+        $('message').textContent = error.message;
+        events = [];
+    } else {
+        events = data || [];
+    }
+
+    renderCalendar();
+    renderEvents();
+}
+
+// CALENDÁRIO MENSAL
+
+function renderCalendar() {
+    const grid = $('calendar');
+    grid.replaceChildren();
+
+    $('monthTitle').textContent = month.toLocaleDateString('pt-BR', {
+        month: 'long',
+        year: 'numeric'
+    });
+
+    ['DOM','SEG','TER','QUA','QUI','SEX','SÁB'].forEach(day => {
+        grid.append(make('div', 'weekday', day));
+    });
+
+    const offset = month.getDay();
+
+    for (let i = 0; i < 42; i++) {
+
+        const day = new Date(
+            month.getFullYear(),
+            month.getMonth(),
+            i - offset + 1
+        );
+
+        const key = dateKey(day);
+        const cell = make('div', 'day');
+
+        const otherMonth = day.getMonth() !== month.getMonth();
+
+        if (otherMonth) cell.classList.add('other');
+        if (key === selected) cell.classList.add('selected');
+        if (key === dateKey(new Date())) {
+            cell.classList.add('today');
+        }
+
+        cell.append(make('span', 'day-number', day.getDate()));
+
+        const dayEvents = otherMonth ? [] : eventsOnDay(key);
+
+        dayEvents.slice(0, 3).forEach(event => {
+            const chip = make('div', 'event-chip', event.title);
+
+            const color = safeColor(categoryFor(event)?.color);
+
+            chip.style.backgroundColor = color;
+            chip.style.color = textColor(color);
+
+            cell.append(chip);
+        });
+
+        if (dayEvents.length > 3) {
+            cell.append(make('small', '', '+' + (dayEvents.length - 3)));
+        }
+
+        cell.onclick = () => {
+            selected = key;
+
+            if (otherMonth) {
+                month = new Date(
+                    day.getFullYear(), day.getMonth(), 1
+                );
+                loadEvents();
             } else {
-                window.location.reload();
+                renderCalendar();
+                renderEvents();
             }
         };
-    </script>
 
+        grid.append(cell);
+    }
+}
+
+function renderEvents() {
+    $('selectedDate').textContent =
+        localDate(selected).toLocaleDateString('pt-BR', {
+            day: 'numeric',
+            month: 'long'
+        });
+
+    const list = $('eventList');
+    list.replaceChildren();
+
+    const items = eventsOnDay(selected);
+
+    if (!items.length) {
+        list.append(make('p', '', 'Nenhum compromisso neste dia.'));
+        return;
+    }
+
+    items.forEach(event => {
+
+        const category = categoryFor(event);
+
+        const row = make('div', 'event-row');
+        const bar = make('div', 'event-color');
+
+        bar.style.backgroundColor = safeColor(category?.color);
+
+        const info = make('div', 'event-info');
+        info.append(make('strong', '', event.title));
+        info.append(make('br'));
+
+        const details = [
+            event.start_time?.slice(0,5) || 'Dia inteiro',
+            category?.name || 'Sem categoria',
+            event.visibility === 'private'
+                ? '🔒 Privado' : 'Compartilhado'
+        ];
+
+        info.append(make('small', '', details.join(' · ')));
+
+        const remove = make('button', 'secondary', 'Excluir');
+
+        remove.onclick = async () => {
+            if (!confirm('Excluir este evento?')) return;
+
+            const { data, error } = await supabase
+                .from('events')
+                .update({ deleted_at: new Date().toISOString() })
+                .eq('id', event.id)
+                .eq('family_id', familyId)
+                .is('deleted_at', null)
+                .select('id');
+
+            if (error || !data?.length) {
+                alert(error?.message || 'Não foi possível excluir.');
+            } else {
+                await loadEvents();
+            }
+        };
+
+        row.append(bar, info, remove);
+        list.append(row);
+    });
+}
+
+// NAVEGAÇÃO
+
+function moveMonth(amount) {
+    month = new Date(
+        month.getFullYear(), month.getMonth() + amount, 1
+    );
+
+    selected = dateKey(month);
+    loadEvents();
+}
+
+$('previous').onclick = () => moveMonth(-1);
+$('next').onclick = () => moveMonth(1);
+
+$('today').onclick = () => {
+    const now = new Date();
+    month = new Date(now.getFullYear(), now.getMonth(), 1);
+    selected = dateKey(now);
+    loadEvents();
+};
+
+// CATEGORIAS E CADASTRO RÁPIDO
+
+function renderCategories() {
+
+    const container = $('categoryButtons');
+    container.replaceChildren();
+
+    const options = [
+        { id: null, name: 'Sem categoria', color: '#E3EBDF' },
+        ...categories.filter(c => c.active)
+    ];
+
+    options.forEach(category => {
+
+        const button = make('button', 'category-button', category.name);
+        button.type = 'button';
+
+        const color = safeColor(category.color);
+
+        button.style.backgroundColor = color;
+        button.style.color = textColor(color);
+
+        if (category.id === categoryId) {
+            button.classList.add('active');
+        }
+
+        button.onclick = () => {
+            categoryId = category.id;
+            renderCategories();
+        };
+
+        container.append(button);
+    });
+}
+
+$('addEvent').onclick = () => {
+    $('eventForm').reset();
+    $('eventDate').value = selected;
+    $('formMessage').textContent = '';
+    categoryId = null;
+    renderCategories();
+    $('eventDialog').showModal();
+};
+
+$('cancel').onclick = () => $('eventDialog').close();
+
+$('eventForm').onsubmit = async event => {
+
+    event.preventDefault();
+
+    const title = $('eventTitle').value.trim();
+    const date = $('eventDate').value;
+    const time = $('eventTime').value || null;
+
+    if (!title || !date) return;
+
+    $('saveEvent').disabled = true;
+    $('formMessage').textContent = 'Salvando...';
+
+    try {
+        const { error } = await supabase.from('events').insert({
+            family_id: familyId,
+            title: title,
+            start_date: date,
+            start_time: time,
+            all_day: !time,
+            category_id: categoryId,
+            visibility: $('privateEvent').checked
+                ? 'private' : 'shared'
+        });
+
+        if (error) throw error;
+
+        $('eventDialog').close();
+
+        selected = date;
+        const d = localDate(date);
+        month = new Date(d.getFullYear(), d.getMonth(), 1);
+
+        await loadEvents();
+
+    } catch (error) {
+        $('formMessage').textContent = error.message;
+    } finally {
+        $('saveEvent').disabled = false;
+    }
+};
+
+init();
+
+</script>
 </body>
 </html>
