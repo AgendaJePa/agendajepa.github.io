@@ -1,12 +1,13 @@
 import { authContext,signIn,signOut,loadAll,readVerse,db } from './api.js';
 import { key,format } from './dates.js';
 import { $,el,button,closeModal } from './ui.js';
-import { renderCalendar,openEvent } from './calendar.js?v=0.2.3';
+import { renderCalendar,openEvent } from './calendar.js?v=0.2.4';
 import { renderPhotos,cleanupPhotos } from './photos.js';
-import { renderRetrospective } from './retrospective.js?v=0.2.3';
-import { renderGoals,renderFaith,renderBirthdays,renderCategories } from './extras.js';
+import { renderRetrospective } from './retrospective.js?v=0.2.4';
+import { renderDreams,cleanupDreamImages } from './dreams.js?v=0.2.4';
+import { renderFaith,renderBirthdays,renderCategories } from './extras.js';
 
-const pages={calendar:renderCalendar,photos:renderPhotos,retrospective:renderRetrospective,goals:renderGoals,faith:renderFaith,birthdays:renderBirthdays,categories:renderCategories};
+const pages={calendar:renderCalendar,photos:renderPhotos,retrospective:renderRetrospective,goals:renderDreams,faith:renderFaith,birthdays:renderBirthdays,categories:renderCategories};
 let current='calendar',busy=false,inflight=null,timer,toastTimer,activeUser=null;
 const ctx={
  data:null,verse:null,
@@ -21,7 +22,7 @@ const ctx={
  },
  render(){
   if(!ctx.data)return;
-  cleanupPhotos();
+  cleanupPhotos();cleanupDreamImages();
   $('navigation').querySelectorAll('button').forEach(b=>{b.classList.toggle('active',b.dataset.page===current);b.setAttribute('aria-current',b.dataset.page===current?'page':'false')});
   const root=$('content');root.replaceChildren();pages[current](ctx,root);
  },
@@ -58,7 +59,7 @@ window.addEventListener('offline',()=>{$('sync-status').textContent='Sem conexã
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeUser&&!$('modal').open)ctx.refresh(true)});
 db.auth.onAuthStateChange((event,session)=>{
  if(activeUser&&(event==='SIGNED_OUT'||session?.user?.id&&session.user.id!==activeUser)){
-  cleanupPhotos();ctx.data=null;location.reload();
+  cleanupPhotos();cleanupDreamImages();ctx.data=null;location.reload();
  }
 });
 async function init(){

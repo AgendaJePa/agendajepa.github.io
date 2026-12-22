@@ -2,7 +2,7 @@ import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { key,addDays,monthStart,monthEnd,moveMonth,dayOfWeek,firstWeekDay,dateRange,format,occurrences,birthdayOccurrences } from './dates.js';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility,check } from './ui.js';
 
-import { recurring,completedDates,isCompleted,completionPatch,matchesCompletion } from './completion.js?v=0.2.3';
+import { recurring,completedDates,isCompleted,completionPatch,matchesCompletion } from './completion.js?v=0.2.4';
 
 let selected=key();
 let view='month';

@@ -1,8 +1,8 @@
 import { key,monthNames,occurrences,dateRange } from './dates.js';
 import { el,button,panel,heading,empty,select,field,textarea,form,color } from './ui.js';
 import { photosInYear,photoGrid } from './photos.js';
-import { isCompleted } from './completion.js?v=0.2.3';
-import { openSlideshow } from './slideshow.js?v=0.2.3';
+import { isCompleted } from './completion.js?v=0.2.4';
+import { openSlideshow } from './slideshow.js?v=0.2.4';
 import { createRow,updateRow,userId } from './api.js';
 
 let year=Number(key().slice(0,4)),showAll=false,reflectMode='shared';
@@ -84,7 +84,7 @@ export function renderRetrospective(ctx,root){
   return g.status!=='cancelled'&&start<=last&&due>=first;
  });
  const concluded=goals.filter(g=>g.completed_at&&g.completed_at.slice(0,10)<=last&&g.completed_at.slice(0,10)>=first).length;
- const stats=el('div','stat-grid');stats.append(stat('Eventos do ano',eventCount,completedCount+' feitos · '+(eventCount-completedCount)+' pendentes'),stat('Dias com compromissos',days.size),stat('Metas concluídas',concluded+'/'+goals.length,'Metas do período'),stat('Fotos registradas',photos.length));root.append(stats);
+ const stats=el('div','stat-grid');stats.append(stat('Eventos do ano',eventCount,completedCount+' feitos · '+(eventCount-completedCount)+' pendentes'),stat('Dias com compromissos',days.size),stat('Sonhos realizados',concluded+'/'+goals.length,'Sonhos do período'),stat('Fotos registradas',photos.length));root.append(stats);
  const charts=el('div','charts');charts.append(panel(heading('Eventos por mês'),monthlyChart(monthCounts)),panel(heading('Eventos por categoria'),breakdown([...counts.values()].sort((a,b)=>b.count-a.count))));root.append(charts);
  const galleryActions=el('div','row gallery-actions');
  if(photos.length)galleryActions.append(button('▶ Apresentação',()=>openSlideshow(photos,year),'primary'));
@@ -96,5 +96,5 @@ export function renderRetrospective(ctx,root){
  const byMonth=new Array(12).fill(0);for(const m of photos)byMonth[Number((m.memory_date||m.created_at).slice(5,7))-1]++;
  if(photos.length)root.append(panel(heading('Memórias por mês'),monthlyChart(byMonth)));
  reflections(ctx,root);
- root.append(el('p','note','Indicadores consideram apenas os registros que sua conta pode consultar. Aniversários são exibidos no calendário, mas não contados como compromissos. Eventos recorrentes contam uma vez por ocorrência. Metas consideram o intervalo de datas e a conclusão registrada dentro do ano.'));
+ root.append(el('p','note','Indicadores consideram apenas os registros que sua conta pode consultar. Aniversários são exibidos no calendário, mas não contados como compromissos. Eventos recorrentes contam uma vez por ocorrência. Sonhos consideram o intervalo de datas e a realização registrada dentro do ano.'));
 }

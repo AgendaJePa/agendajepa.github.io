@@ -1,4 +1,6 @@
 import { downloadPhoto } from './api.js';
+import { downloadDreamPhoto } from './dream-photos.js?v=0.2.4';
+import { isRealized } from './dream-state.js?v=0.2.4';
 import { key,format } from './dates.js';
 import { $,el,button,field,select,input,modal,closeModal,row } from './ui.js';
 
@@ -32,11 +34,38 @@ export function openSlideshow(photos,year){
  modal('Apresentação de fotos',body);
 }
 
-function playSlideshow(records,title,file){
+export function openDreamSlideshow(dreams){
+ const records=dreams.filter(d=>d.status!=='cancelled'&&!isRealized(d));
+ if(!records.length)return;
+ const song=input('file');song.accept='audio/*,.mp3,.m4a,.wav,.ogg';
+ const controls=el('div','actions');
+ controls.append(button('Cancelar',closeModal),button('▶ Iniciar',()=>playSlideshow(records,'Sonhos a realizar',song.files?.[0]||null,{dreams:true}),'primary'));
+ const body=el('div');
+ body.append(el('p','muted',records.length+' sonho(s) pendente(s)'),field('Outra música (opcional)',song),controls);
+ modal('Apresentação dos sonhos',body);
+}
+
+function playSlideshow(records,title,file,{dreams=false}={}){
  const dialog=$('modal');
  const localSong=file?URL.createObjectURL(file):null;
  const sound=new Audio(localSong||musicURL);
- sound.loop=true;sound.preload='auto';sound.volume=.55;
+ const LEVEL=.55,FADE_MS=3000;
+ sound.loop=true;sound.preload='auto';sound.volume=LEVEL;
+ let audioContext=null,gain=null,fadeTimer=null,fadeInterval=null,fading=false;
+ // Web Audio permite controlar o volume inclusive em navegadores móveis que
+ // não aplicam mudanças em HTMLMediaElement.volume. Ativa no clique Iniciar.
+ try{
+  const AudioCtor=window.AudioContext||window.webkitAudioContext;
+  if(AudioCtor){
+   audioContext=new AudioCtor();gain=audioContext.createGain();
+   gain.gain.value=LEVEL;
+   const source=audioContext.createMediaElementSource(sound);
+   source.connect(gain);gain.connect(audioContext.destination);sound.volume=1;
+  }
+ }catch{
+  if(audioContext)try{audioContext.close().catch(()=>{})}catch{}
+  audioContext=null;gain=null;try{sound.volume=LEVEL}catch{}
+ }
  let index=0,playing=true,musicEnabled=true,closed=false,finished=false,timer=null,revision=0,currentURL=null,loading=true;
  // Guarda no máximo uma imagem exibida e uma imagem em decodificação.
  const pendingURLs=new Set();
@@ -51,15 +80,38 @@ function playSlideshow(records,title,file){
  const music=button('♫ Música ligada',toggleMusic,'slideshow-control');music.setAttribute('aria-pressed','true');
  const controls=el('div','slideshow-controls');controls.append(previous,play,next,music);
  const meta=el('div','slideshow-meta');meta.append(count,date);
- const body=el('div','slideshow-body');body.append(stage,meta,progress,controls,soundStatus);
+ const caption=el('h2','dream-slide-caption');caption.hidden=!dreams;
+ const body=el('div','slideshow-body');body.append(stage,caption,meta,progress,controls,soundStatus);
  stage.append(status);
 
  function stopTimer(){clearTimeout(timer);timer=null}
  function revoke(url){if(url){URL.revokeObjectURL(url);pendingURLs.delete(url)}}
  function pauseSound(){sound.pause()}
+ function resetFade(){
+  clearTimeout(fadeTimer);clearInterval(fadeInterval);fadeTimer=null;fadeInterval=null;fading=false;
+  if(gain&&audioContext){
+   try{gain.gain.cancelScheduledValues(audioContext.currentTime);gain.gain.setValueAtTime(LEVEL,audioContext.currentTime)}catch{}
+  }else try{sound.volume=LEVEL}catch{}
+ }
+ function finishPresentation(){
+  pauseSound();resetFade();finished=true;playing=false;updateControls();soundStatus.textContent='Fim da apresentação.';
+ }
+ function fadeAndFinish(){
+  if(closed||fading)return;
+  if(!musicEnabled||sound.paused){finishPresentation();return}
+  fading=true;soundStatus.textContent='Finalizando apresentação…';
+  if(gain&&audioContext?.state==='running'){
+   try{gain.gain.cancelScheduledValues(audioContext.currentTime);gain.gain.setValueAtTime(gain.gain.value,audioContext.currentTime);gain.gain.linearRampToValueAtTime(0,audioContext.currentTime+FADE_MS/1000)}catch{}
+  }else{
+   const started=Date.now(),initial=sound.volume;
+   fadeInterval=setInterval(()=>{try{sound.volume=Math.max(0,initial*(1-(Date.now()-started)/FADE_MS))}catch{}},40);
+  }
+  fadeTimer=setTimeout(()=>{if(!closed&&fading)finishPresentation()},FADE_MS);
+ }
  function startSound(){
   if(closed||!playing||!musicEnabled)return;
   try{
+   if(audioContext?.state==='suspended')audioContext.resume().catch(()=>{});
    Promise.resolve(sound.play()).then(()=>{
     if(!closed&&playing&&musicEnabled)soundStatus.textContent='';
     else pauseSound();
@@ -71,7 +123,8 @@ function playSlideshow(records,title,file){
   next.disabled=index===records.length-1;
   play.textContent=finished?'↻ Rever':playing?'⏸ Pausar':'▶ Continuar';
   count.textContent=(index+1)+' / '+records.length;
-  date.textContent=format(dateOf(records[index]),{day:'numeric',month:'long',year:'numeric'});
+  date.textContent=dreams?[records[index].category,records[index].due_date?'Até '+format(records[index].due_date,{day:'numeric',month:'long',year:'numeric'}):''].filter(Boolean).join(' · '):format(dateOf(records[index]),{day:'numeric',month:'long',year:'numeric'});
+  if(dreams)caption.textContent=records[index].title;
   fill.style.width=((index+1)/records.length*100)+'%';progress.setAttribute('aria-valuenow',String(index+1));
  }
  function schedule(){
@@ -79,15 +132,15 @@ function playSlideshow(records,title,file){
   if(playing&&!closed&&!loading){
    timer=setTimeout(()=>{
     if(index<records.length-1)go(index+1);
-    else{finished=true;playing=false;pauseSound();updateControls();soundStatus.textContent='Fim da apresentação.'}
+    else fadeAndFinish()
    },SLIDE_MS);
   }
  }
  function togglePlay(){
   if(closed)return;
-  if(finished){finished=false;playing=true;try{sound.currentTime=0}catch{}startSound();go(0);return}
+  if(finished){resetFade();finished=false;playing=true;try{sound.currentTime=0}catch{}startSound();go(0);return}
   playing=!playing;
-  if(playing){startSound();schedule()}else{stopTimer();pauseSound()}
+  if(playing){startSound();schedule()}else{stopTimer();resetFade();pauseSound()}
   updateControls();
  }
  function toggleMusic(){
@@ -100,11 +153,11 @@ function playSlideshow(records,title,file){
   music.setAttribute('aria-pressed',String(musicEnabled));
   music.textContent=musicEnabled?'♫ Música ligada':'♫ Sem música';
   soundStatus.textContent='';
-  if(musicEnabled)startSound();else pauseSound();
+  if(musicEnabled)startSound();else{pauseSound();if(fading)finishPresentation()}
  }
  async function go(target){
   if(closed||target<0||target>=records.length)return;
-  stopTimer();finished=false;index=target;loading=true;updateControls();
+  stopTimer();resetFade();finished=false;index=target;loading=true;updateControls();
   const run=++revision;
   // Remove a foto anterior antes de buscar a próxima, inclusive em falhas.
   stage.replaceChildren(el('p','slideshow-status','Carregando foto…'));
@@ -112,10 +165,16 @@ function playSlideshow(records,title,file){
   for(const url of [...pendingURLs])revoke(url);
   let url=null;
   try{
-   const blob=await downloadPhoto(records[index]);
+   const record=records[target];
+   if(dreams&&!record.dream_photo_at){
+    stage.replaceChildren(el('div','dream-slide-no-photo',record.title));caption.hidden=true;
+    return;
+   }
+   caption.hidden=!dreams;
+   const blob=await (dreams?downloadDreamPhoto(record):downloadPhoto(record));
    if(closed||run!==revision)return;
    url=URL.createObjectURL(blob);pendingURLs.add(url);
-   const img=el('img','slideshow-photo');img.alt='Memória de '+format(dateOf(records[index]));img.src=url;
+   const img=el('img','slideshow-photo');img.alt=dreams?record.title:'Memória de '+format(dateOf(record));img.src=url;
    if(typeof img.decode==='function')await img.decode();
    if(closed||run!==revision){if(pendingURLs.has(url))revoke(url);return}
    pendingURLs.delete(url);currentURL=url;url=null;
@@ -123,13 +182,13 @@ function playSlideshow(records,title,file){
   }catch{
    if(url&&pendingURLs.has(url))revoke(url);
    if(closed||run!==revision)return;
-   stage.replaceChildren(el('p','slideshow-status','Esta foto não pôde ser carregada.'));
+   stage.replaceChildren(el('p','slideshow-status',dreams?'Foto do sonho indisponível.':'Esta foto não pôde ser carregada.'));
   }finally{
    if(!closed&&run===revision){loading=false;schedule()}
   }
  }
  function onVisibility(){
-  if(document.hidden&&playing&&!closed){playing=false;stopTimer();pauseSound();updateControls()}
+  if(document.hidden&&playing&&!closed){playing=false;stopTimer();resetFade();pauseSound();updateControls()}
  }
  function onKey(e){
   if(closed||!dialog.open||['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName))return;
@@ -138,7 +197,8 @@ function playSlideshow(records,title,file){
   if(e.key===' '&&e.target?.tagName!=='BUTTON'){e.preventDefault();togglePlay()}
  }
  function cleanup(){
-  if(closed)return;closed=true;revision++;stopTimer();pauseSound();
+  if(closed)return;closed=true;revision++;stopTimer();pauseSound();resetFade();
+  if(audioContext)try{audioContext.close().catch(()=>{})}catch{}
   sound.removeAttribute('src');sound.load();
   if(localSong)revoke(localSong);
   revoke(currentURL);for(const url of [...pendingURLs])revoke(url);
