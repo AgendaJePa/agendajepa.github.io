@@ -4,3 +4,13 @@
 @media(max-width:720px){.sidebar{position:fixed;inset:auto 0 0 0;width:100%;height:auto;padding:5px 5px calc(5px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);background:var(--paper)}.sidebar .brand,.side-footer{display:none}.sidebar nav{display:flex;overflow-x:auto;margin:0;gap:4px;scrollbar-width:none}.sidebar nav button{display:flex;flex-direction:column;gap:3px;flex:1 0 70px;font-size:1.05rem;padding:7px 3px;min-height:50px}.sidebar nav span{font-size:.65rem;white-space:nowrap}.main-wrap{margin-left:0}.topbar{padding:14px 12px}.top-actions{gap:5px}.top-actions button{font-size:.76rem;min-height:34px;padding:7px 8px}main{padding:12px 9px 100px;gap:12px}.panel{padding:11px}.hero{padding:12px}.hero p{font-size:1rem}.floral{font-size:2.6rem}.calendar-grid{gap:2px}.day{min-height:72px;padding:3px;gap:2px}.weekday{font-size:.57rem}.chip{font-size:.59rem;padding:3px 2px}.number{font-size:.75rem}.week-grid .day{min-height:170px}.charts{grid-template-columns:1fr}.photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.photo-image{min-height:100px}.stat{padding:12px}.filter-row select{font-size:.82rem}.view-buttons button{font-size:.75rem;padding:5px 8px}.event-row,.item{gap:7px}.actions button{flex:1}#toast{bottom:83px}.cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mobile-logout{display:none}
 @media(max-width:720px){.mobile-logout{display:inline-block}}
+
+/* v0.2.1 — telas mais compactas em todos os dispositivos. */
+.hero{display:none!important}
+.verse-body{display:grid;gap:8px;margin-top:10px}
+.verse-quote{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Georgia,serif;font-size:1.08rem;line-height:1.6;color:var(--green);margin:0}
+.verse-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:.8rem}
+.verse-source{font-size:.72rem;color:var(--muted);line-height:1.4}
+.verse-source a{color:inherit}
+.verse-retry{justify-self:start;font-size:.8rem;min-height:34px;padding:6px 10px}
+@media(max-width:720px){.verse-quote{font-size:1rem;line-height:1.5}.verse-body{gap:6px;margin-top:7px}}

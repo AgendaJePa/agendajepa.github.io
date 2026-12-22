@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://www.biblegateway.com; base-uri 'none'; form-action 'none'">
+<title>Consulta pública do versículo</title>
+</head>
+<body>
+<script>
+/* Esta página é sempre carregada em um iframe sandbox sem allow-same-origin.
+   Usa o callback documentado pelo serviço público do Bible Gateway.
+   Não recebe tokens, dados da família nem dados do Supabase. */
+(function () {
+  if (window.parent === window) return;
+  function send(data) {
+    window.parent.postMessage({ type: 'agenda-daily-verse', ...data }, '*');
+  }
+  window.BG = {
+    votdWriteCallback(response) {
+      const v = response && response.votd;
+      if (!v) { send({error:true}); return; }
+      send({ verse: {
+        rawtext:v.rawtext, reference:v.reference, display_ref:v.display_ref,
+        version_id:v.version_id, day:v.day, month:v.month, year:v.year,
+        copyright:v.copyright
+      } });
+    }
+  };
+  const script = document.createElement('script');
+  script.referrerPolicy = 'no-referrer';
+  script.src = 'https://www.biblegateway.com/votd/get/?format=json&version=NVI-PT&callback=BG.votdWriteCallback';
+  script.onerror = () => send({error:true});
+  document.head.appendChild(script);
+})();
+</script>
+</body>
+</html>

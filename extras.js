@@ -1,5 +1,6 @@
-import { createRow,updateRow,deleteRow,userId,readVerse } from './api.js';
+import { createRow,updateRow,deleteRow,userId } from './api.js';
 import { key,format,monthNames } from './dates.js';
+import { renderDailyVerse } from './verses.js';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,badgeVisibility,color,ink } from './ui.js';
 
 const goalCats=['Família','Casal','Saúde','Espiritual','Trabalho/Estudos','Lazer','Outras'];
@@ -115,13 +116,7 @@ function openFaith(ctx,mode,record=null){
 }
 export function renderFaith(ctx,root){
  const hero=el('div','hero');const intro=el('div');intro.append(el('h2','','Fé'),el('p','','Um espaço para agradecer e registrar sua caminhada com Deus.'));hero.append(intro,el('span','floral','✿'));root.append(hero);
- const verse=panel(heading('Versículo do dia'));
- if(ctx.verse){verse.append(el('p','entry-content',ctx.verse.verse_text),el('small','',ctx.verse.reference+' · '+ctx.verse.bible_version))}
- else{
-  verse.append(el('p','note','A integração de versículos NVI ainda não foi ativada. Enquanto isso, leia a Bíblia online.'));
-  const link=el('a','','Ler a Bíblia');link.href='https://www.biblegateway.com/';link.target='_blank';link.rel='noopener noreferrer';verse.append(link);
- }
- root.append(verse);
+ root.append(renderDailyVerse(ctx));
  const switches=el('div','view-buttons');
  switches.append(button('Gratidão',()=>{faithMode='gratitude';ctx.render()},faithMode==='gratitude'?'active':''),button('Diário espiritual',()=>{faithMode='spiritual_diary';ctx.render()},faithMode==='spiritual_diary'?'active':''));
  const table=faithMode;const list=panel(heading(faithMode==='gratitude'?'Gratidão':'Diário espiritual',button('+ Registrar',()=>openFaith(ctx,faithMode),'primary')),switches);
