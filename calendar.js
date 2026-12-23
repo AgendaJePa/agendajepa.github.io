@@ -1,5 +1,5 @@
 import { openEventPhotos } from './photos.js?v=0.4.0';
-import { mobileToolbar,filterItem,iconButton } from './mobile-tools.js?v=0.4.0';
+import { mobileToolbar,filterItem,iconButton } from './mobile-tools.js?v=0.4.1';
 import { createRow,updateRow,deleteRow,userId } from './api.js?v=0.4.0';
 import { key,addDays,monthStart,monthEnd,moveMonth,dayOfWeek,firstWeekDay,dateRange,format,occurrences,birthdayOccurrences,monthNames } from './dates.js?v=0.4.0';
 import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility,check } from './ui.js?v=0.4.0';
@@ -62,6 +62,7 @@ function shortViewTitle(first,last){
 }
 function renderRow(ctx,occ,date=occ.end){
  const e=el('div','event-row');const bar=el('div','event-bar');bar.style.background=getColor(ctx,occ);
+ const main=el('div','event-main');
  const info=el('div','item-info');
  const done=isCompleted(occ);
  e.classList.toggle('event-completed',done);
@@ -88,15 +89,18 @@ function renderRow(ctx,occ,date=occ.end){
     finally{tick.disabled=false}
    });
   };
-  e.append(tick);
+  main.append(tick);
  }
- e.append(info);
+ main.append(info);e.append(main);
+ const actions=el('div','event-actions');
  if(!occ.birthday){
-  e.append(button('Editar',()=>openEvent(ctx,occ.event,occ.start)));
+  actions.append(iconButton('event-edit','Editar evento',()=>openEvent(ctx,occ.event,occ.start),'secondary event-action',false));
   const count=ctx.data.memories.filter(m=>m.event_id===occ.event.id).length;
-  e.append(button(count?'Fotos ('+count+')':'Fotos',()=>openEventPhotos(ctx,occ.event,occ.start)));
-  e.append(button('Excluir',()=>deleteEvent(ctx,occ),'danger'));
- }else e.append(button('Ver',()=>ctx.navigate('birthdays')));
+  const photos=iconButton('event-photos',count?'Fotos ('+count+')':'Fotos',()=>openEventPhotos(ctx,occ.event,occ.start),'secondary event-action',false);
+  if(count)photos.append(el('span','event-photo-count',count));
+  actions.append(photos,iconButton('event-delete','Excluir evento',()=>deleteEvent(ctx,occ),'danger event-action',false));
+ }else actions.append(iconButton('event-view','Ver aniversário',()=>ctx.navigate('birthdays'),'secondary event-action',false));
+ e.append(actions);
  return e;
 }
 function selectCell(date,all,ctx){
@@ -155,14 +159,14 @@ export function renderCalendar(ctx,root){
   const all=getOccurrences(ctx,start,end);
   weekdays.forEach(w=>grid.append(el('div','weekday',w)));
   dateRange(start,end).forEach(d=>grid.append(dayCell(ctx,d,all,view==='month'&&d.slice(0,7)!==first.slice(0,7))));
-  const daily=panel(heading(format(selected)));
+  const daily=panel(heading(format(selected)));daily.classList.add('event-panel');
   const matched=all.filter(o=>activeOn(o,selected));
   if(!matched.length)daily.append(empty('Nenhum compromisso neste dia.'));
   else matched.forEach(o=>daily.append(renderRow(ctx,o,selected)));
   const calendarPanel=panel(grid);calendarPanel.classList.add('calendar-panel');layout.append(calendarPanel,daily);root.append(layout);
  }else {
   const all=getOccurrences(ctx,first,last);
-  const list=panel(heading(view==='day'?'Compromissos':'Eventos do mês'));
+  const list=panel(heading(view==='day'?'Compromissos':'Eventos do mês'));list.classList.add('event-panel');
   if(!all.length)list.append(empty('Nenhum compromisso neste período.'));
   if(view==='day')all.forEach(o=>list.append(renderRow(ctx,o,selected)));
   else{

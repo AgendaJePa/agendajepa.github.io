@@ -1,7 +1,7 @@
 import { authContext,signIn,signOut,loadAll,readVerse,db } from './api.js?v=0.4.0';
 import { key,format } from './dates.js?v=0.4.0';
 import { $,el,button,closeModal } from './ui.js?v=0.4.0';
-import { renderCalendar } from './calendar.js?v=0.4.0';
+import { renderCalendar } from './calendar.js?v=0.4.1';
 import { renderPhotos,cleanupPhotos } from './photos.js?v=0.4.0';
 import { renderRetrospective } from './retrospective.js?v=0.4.0';
 import { renderDreams,cleanupDreamImages } from './dreams.js?v=0.4.0';

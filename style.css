@@ -209,8 +209,35 @@ dialog.slideshow-dialog:not([open]){display:none}
 
 /* 0.4.0 — calendário e fotos */
 .past-event{opacity:.5}
-.event-row.past-event{opacity:.5}
+.event-row.past-event{opacity:1}
 .photo-observation{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem;line-height:1.4;margin:.25rem 0}
 .account-email{display:block;overflow-wrap:anywhere;max-width:240px;padding:4px 8px}
 .slide-observation{position:absolute;bottom:0;left:0;right:0;padding:12px 16px;background:#112017d9;color:#fff;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;max-height:40%;overflow:auto;animation:memory-fade .65s ease both;font-size:clamp(.85rem,2vw,1.1rem)}
 @media(prefers-reduced-motion:reduce){.slide-observation{animation:none}}
+
+
+/* 0.4.1 — controles de eventos compactos: prioriza o texto, inclusive no painel estreito. */
+.calendar-layout{align-items:start}
+.event-panel{container-type:inline-size;container-name:event-panel;min-width:0}
+.event-row{display:grid;grid-template-columns:4px minmax(0,1fr);grid-template-areas:"bar main" "bar actions";gap:8px 10px;align-items:center;min-width:0}
+.event-row .event-bar{grid-area:bar;width:4px;align-self:stretch}
+.event-main{grid-area:main;display:flex;align-items:flex-start;gap:9px;min-width:0}
+.event-main .event-check{margin:2px 0 0;align-self:flex-start}
+.event-row .item-info{min-width:0;overflow-wrap:anywhere;word-break:normal;gap:3px}
+.event-row .item-info strong{line-height:1.4}
+.event-row .item-info small{line-height:1.4}
+.event-actions{grid-area:actions;display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0;flex-wrap:nowrap}
+.event-row .event-action{display:inline-flex;align-items:center;justify-content:center;width:36px;min-width:36px;height:36px;min-height:36px;padding:0;gap:0;border-radius:9px}
+.event-row .event-action .action-icon{width:20px;height:20px}
+.event-row .event-action:hover{filter:brightness(.96)}
+.event-row .event-action.danger{background:#fae9e5;color:#a64236}
+.event-photo-count{position:absolute;top:-3px;right:-3px;min-width:16px;height:16px;padding:0 3px;border-radius:9px;display:grid;place-items:center;font-size:9px;line-height:1;background:var(--green);color:white;border:1px solid var(--paper)}
+/* Com largura suficiente, os controles voltam para uma só linha. */
+@container event-panel (min-width: 410px){
+ .event-row{grid-template-columns:4px minmax(0,1fr) auto;grid-template-areas:"bar main actions"}
+}
+@media(max-width:720px){
+ .event-row .event-action{width:44px;min-width:44px;height:44px;min-height:44px}
+ .event-row .event-action .action-icon{width:22px;height:22px}
+ .event-row{gap:7px 9px}
+}
