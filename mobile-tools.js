@@ -1,4 +1,4 @@
-import { el,button,select,field,modal,closeModal } from './ui.js';
+import { el,button,select,field,modal,closeModal } from './ui.js?v=0.4.0';
 
 // Uma mesma barra de ações nos dois dispositivos. No celular, só os ícones.
 const icons={

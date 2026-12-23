@@ -1,9 +1,10 @@
-import { mobileToolbar,filterItem,iconButton } from './mobile-tools.js?v=0.2.6';
-import { createRow,updateRow,deleteRow,userId } from './api.js';
-import { key,addDays,monthStart,monthEnd,moveMonth,dayOfWeek,firstWeekDay,dateRange,format,occurrences,birthdayOccurrences,monthNames } from './dates.js';
-import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility,check } from './ui.js';
+import { openEventPhotos } from './photos.js?v=0.4.0';
+import { mobileToolbar,filterItem,iconButton } from './mobile-tools.js?v=0.4.0';
+import { createRow,updateRow,deleteRow,userId } from './api.js?v=0.4.0';
+import { key,addDays,monthStart,monthEnd,moveMonth,dayOfWeek,firstWeekDay,dateRange,format,occurrences,birthdayOccurrences,monthNames } from './dates.js?v=0.4.0';
+import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,color,ink,badgeVisibility,check } from './ui.js?v=0.4.0';
 
-import { recurring,completedDates,isCompleted,completionPatch,matchesCompletion } from './completion.js?v=0.2.4';
+import { recurring,completedDates,isCompleted,completionPatch,matchesCompletion } from './completion.js?v=0.4.0';
 
 let selected=key();
 let view='month';
@@ -59,11 +60,12 @@ function shortViewTitle(first,last){
  if(first.slice(0,4)===last.slice(0,4))return first.slice(8,10)+'/'+first.slice(5,7)+'–'+last.slice(8,10)+'/'+last.slice(5,7)+'/'+last.slice(2,4);
  return first.slice(8,10)+'/'+first.slice(5,7)+'/'+first.slice(2,4)+'–'+last.slice(8,10)+'/'+last.slice(5,7)+'/'+last.slice(2,4);
 }
-function renderRow(ctx,occ){
+function renderRow(ctx,occ,date=occ.end){
  const e=el('div','event-row');const bar=el('div','event-bar');bar.style.background=getColor(ctx,occ);
  const info=el('div','item-info');
  const done=isCompleted(occ);
  e.classList.toggle('event-completed',done);
+ e.classList.toggle('past-event',date<key());
  info.append(el('strong','',title(occ)));
  const details=occ.birthday?[badgeVisibility(occ.birthday)]:[
  displayTime(occ),category(ctx,occ.event)?.name||'Sem categoria',
@@ -91,6 +93,8 @@ function renderRow(ctx,occ){
  e.append(info);
  if(!occ.birthday){
   e.append(button('Editar',()=>openEvent(ctx,occ.event,occ.start)));
+  const count=ctx.data.memories.filter(m=>m.event_id===occ.event.id).length;
+  e.append(button(count?'Fotos ('+count+')':'Fotos',()=>openEventPhotos(ctx,occ.event,occ.start)));
   e.append(button('Excluir',()=>deleteEvent(ctx,occ),'danger'));
  }else e.append(button('Ver',()=>ctx.navigate('birthdays')));
  return e;
@@ -107,6 +111,7 @@ function dayCell(ctx,date,all,other=false){
  const limit=view==='week'?7:3;
  matches.slice(0,limit).forEach(o=>{
   const e=el('span','chip',(isCompleted(o)?'✓ ':'')+(view==='week'&&o.event?.start_time?o.event.start_time.slice(0,5)+' ':'')+title(o));
+  if(date<key())e.classList.add('past-event');
   const c=getColor(ctx,o);e.style.background=c;e.style.color=ink(c);
   if(o.event?.status==='cancelled'||isCompleted(o))e.style.textDecoration='line-through';
   cell.append(e);
@@ -153,13 +158,13 @@ export function renderCalendar(ctx,root){
   const daily=panel(heading(format(selected)));
   const matched=all.filter(o=>activeOn(o,selected));
   if(!matched.length)daily.append(empty('Nenhum compromisso neste dia.'));
-  else matched.forEach(o=>daily.append(renderRow(ctx,o)));
+  else matched.forEach(o=>daily.append(renderRow(ctx,o,selected)));
   const calendarPanel=panel(grid);calendarPanel.classList.add('calendar-panel');layout.append(calendarPanel,daily);root.append(layout);
  }else {
   const all=getOccurrences(ctx,first,last);
   const list=panel(heading(view==='day'?'Compromissos':'Eventos do mês'));
   if(!all.length)list.append(empty('Nenhum compromisso neste período.'));
-  if(view==='day')all.forEach(o=>list.append(renderRow(ctx,o)));
+  if(view==='day')all.forEach(o=>list.append(renderRow(ctx,o,selected)));
   else{
    let prev='';
    for(const o of all){
@@ -202,6 +207,7 @@ export function openEvent(ctx,current=null,occurrenceDate=null){
  const details=el('details');details.append(el('summary','','Mais informações'),fields(field('Data final',end),field('Horário final',endTime)),field('Local',loc),field('Observações',desc),fields(field('Repetição',recurrence),field('Repetir até',recurrenceEnd)),field('Status',status));
  if(current&&(current.end_date||current.recurrence!=='none'||current.description||current.location))details.open=true;
  const items=[field('O que vamos fazer?',titleInput),fields(field('Data',start),field('Horário opcional',time)),el('p','eyebrow','Categoria'),categoryButtons,vis.label,complete.label,details];
+ if(current)items.push(el('p','note','Para adicionar fotos, salve as mudanças e use o botão Fotos no evento.'));
  if(current&&recurring(current))items.unshift(el('p','note','Editar altera a série inteira. Para concluir apenas uma ocorrência, use o check na agenda.'));
  form(current?'Editar evento':'Novo evento',items,async()=>{
   const title=titleInput.value.trim();if(!title)throw Error('Informe o título.');

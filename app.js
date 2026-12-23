@@ -1,11 +1,11 @@
-import { authContext,signIn,signOut,loadAll,readVerse,db } from './api.js';
-import { key,format } from './dates.js';
-import { $,el,button,closeModal } from './ui.js';
-import { renderCalendar } from './calendar.js?v=0.2.6';
-import { renderPhotos,cleanupPhotos } from './photos.js?v=0.2.6';
-import { renderRetrospective } from './retrospective.js?v=0.2.6';
-import { renderDreams,cleanupDreamImages } from './dreams.js?v=0.2.6';
-import { renderFaith,renderBirthdays,renderCategories } from './extras.js?v=0.2.6';
+import { authContext,signIn,signOut,loadAll,readVerse,db } from './api.js?v=0.4.0';
+import { key,format } from './dates.js?v=0.4.0';
+import { $,el,button,closeModal } from './ui.js?v=0.4.0';
+import { renderCalendar } from './calendar.js?v=0.4.0';
+import { renderPhotos,cleanupPhotos } from './photos.js?v=0.4.0';
+import { renderRetrospective } from './retrospective.js?v=0.4.0';
+import { renderDreams,cleanupDreamImages } from './dreams.js?v=0.4.0';
+import { renderFaith,renderBirthdays,renderCategories } from './extras.js?v=0.4.0';
 
 const pages={calendar:renderCalendar,photos:renderPhotos,retrospective:renderRetrospective,goals:renderDreams,faith:renderFaith,birthdays:renderBirthdays,categories:renderCategories};
 let current='calendar',busy=false,inflight=null,timer,toastTimer,activeUser=null;
@@ -78,7 +78,7 @@ window.addEventListener('offline',()=>{syncText('Sem conexão — alterações i
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeUser&&!$('modal').open)ctx.refresh(true)});
 db.auth.onAuthStateChange((event,session)=>{
  if(activeUser&&(event==='SIGNED_OUT'||session?.user?.id&&session.user.id!==activeUser)){
-  cleanupPhotos();cleanupDreamImages();ctx.data=null;location.reload();
+  cleanupPhotos();cleanupDreamImages();closeModal();ctx.data=null;$('app').hidden=true;location.reload();
  }
 });
 async function init(){
@@ -89,6 +89,7 @@ async function init(){
   activeUser=result.user.id;
   $('mobile-greeting').textContent='Olá, '+result.name+'!';
   $('family-name').textContent=result.family;
+  $('account-email').textContent=result.user.email||result.user.user_metadata?.email||'E-mail indisponível';
   updateDate();
   $('login').hidden=true;$('app').hidden=false;
   await ctx.refresh();

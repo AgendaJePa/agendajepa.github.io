@@ -1,8 +1,8 @@
-import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
-import { createRow,updateRow,deleteRow,userId } from './api.js';
-import { key,format,monthNames } from './dates.js';
-import { renderDailyVerse } from './verses.js';
-import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,badgeVisibility,color,ink } from './ui.js';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.4.0';
+import { createRow,updateRow,deleteRow,userId } from './api.js?v=0.4.0';
+import { key,format,monthNames } from './dates.js?v=0.4.0';
+import { renderDailyVerse } from './verses.js?v=0.4.0';
+import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,visibility,visValue,badgeVisibility,color,ink } from './ui.js?v=0.4.0';
 
 let faithMode='gratitude',faithYear='all',faithMonth='all',faithPrivacy='all',birthdayMonth='all',categoryState='all';
 

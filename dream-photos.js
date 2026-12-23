@@ -1,4 +1,4 @@
-import { db,BUCKET,familyId } from './api.js';
+import { db,BUCKET,familyId } from './api.js?v=0.4.0';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function pathFor(goal){

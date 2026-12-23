@@ -1,10 +1,10 @@
-import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
-import { createRow,updateRow,deleteRow,userId } from './api.js';
-import { format,key } from './dates.js';
-import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,check,visibility,visValue,badgeVisibility,modal } from './ui.js';
-import { compressDreamPhoto,uploadDreamPhoto,downloadDreamPhoto,removeDreamPhoto } from './dream-photos.js?v=0.2.4';
-import { isRealized,realizationPatch,dreamGroups } from './dream-state.js?v=0.2.4';
-import { openDreamSlideshow } from './slideshow.js?v=0.2.4';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.4.0';
+import { createRow,updateRow,deleteRow,userId } from './api.js?v=0.4.0';
+import { format,key } from './dates.js?v=0.4.0';
+import { el,button,panel,row,heading,empty,input,textarea,select,field,fields,form,check,visibility,visValue,badgeVisibility,modal } from './ui.js?v=0.4.0';
+import { compressDreamPhoto,uploadDreamPhoto,downloadDreamPhoto,removeDreamPhoto } from './dream-photos.js?v=0.4.0';
+import { isRealized,realizationPatch,dreamGroups } from './dream-state.js?v=0.4.0';
+import { openDreamSlideshow } from './slideshow.js?v=0.4.0';
 
 const areas=['Família','Casal','Saúde','Espiritual','Trabalho/Estudos','Lazer','Outras'];
 let filter='all',generation=0,observer=null;
