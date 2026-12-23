@@ -1,8 +1,8 @@
-import { downloadPhoto } from './api.js';
-import { downloadDreamPhoto } from './dream-photos.js?v=0.2.4';
-import { isRealized } from './dream-state.js?v=0.2.4';
-import { key,format } from './dates.js';
-import { $,el,button,field,select,input,modal,closeModal,row } from './ui.js';
+import { downloadPhoto } from './api.js?v=0.4.0';
+import { downloadDreamPhoto } from './dream-photos.js?v=0.4.0';
+import { isRealized } from './dream-state.js?v=0.4.0';
+import { key,format } from './dates.js?v=0.4.0';
+import { $,el,button,field,select,input,modal,closeModal,row } from './ui.js?v=0.4.0';
 
 const musicURL=new URL('./memorias-instrumental.mp3',import.meta.url).href;
 const SLIDE_MS=4500;
@@ -179,6 +179,7 @@ function playSlideshow(records,title,file,{dreams=false}={}){
    if(closed||run!==revision){if(pendingURLs.has(url))revoke(url);return}
    pendingURLs.delete(url);currentURL=url;url=null;
    stage.replaceChildren(img);
+   if(!dreams&&record.observation)stage.append(el('p','slide-observation',record.observation));
   }catch{
    if(url&&pendingURLs.has(url))revoke(url);
    if(closed||run!==revision)return;

@@ -1,8 +1,8 @@
-/* AgendaJePa 0.3.0 — estratégia de rede para o app e fallback offline.
+/* AgendaJePa 0.4.0 — estratégia de rede para o app e fallback offline.
    NÃO persiste sessões, respostas de APIs, fotos, versículos ou dados de usuários.
    A sincronização offline será implementada em uma etapa separada. */
 const CACHE_PREFIX='agendajepa-offline-';
-const CACHE=CACHE_PREFIX+'0.3.0';
+const CACHE=CACHE_PREFIX+'0.4.0';
 const HOME=new URL('./',self.registration.scope);
 const INDEX=new URL('index.html',HOME);
 const OFFLINE=new URL('offline.html',HOME);

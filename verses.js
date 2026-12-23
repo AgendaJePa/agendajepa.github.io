@@ -1,5 +1,5 @@
-import { key,format } from './dates.js';
-import { el,button,panel,heading } from './ui.js';
+import { key,format } from './dates.js?v=0.4.0';
+import { el,button,panel,heading } from './ui.js?v=0.4.0';
 
 const SOURCE='https://www.biblegateway.com/';
 const FEED='https://www.biblegateway.com/votd/get/?format=html&version=NVI-PT';

@@ -1,10 +1,10 @@
-import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.2.6';
-import { key,monthNames,occurrences,dateRange } from './dates.js';
-import { el,button,panel,heading,empty,select,field,textarea,form,color } from './ui.js';
-import { photosInYear,photoGrid } from './photos.js?v=0.2.6';
-import { isCompleted } from './completion.js?v=0.2.4';
-import { openSlideshow } from './slideshow.js?v=0.2.4';
-import { createRow,updateRow,userId } from './api.js';
+import { mobileToolbar,filterItem } from './mobile-tools.js?v=0.4.0';
+import { key,monthNames,occurrences,dateRange } from './dates.js?v=0.4.0';
+import { el,button,panel,heading,empty,select,field,textarea,form,color } from './ui.js?v=0.4.0';
+import { photosInYear,photoGrid,galleryPhotos } from './photos.js?v=0.4.0';
+import { isCompleted } from './completion.js?v=0.4.0';
+import { openSlideshow } from './slideshow.js?v=0.4.0';
+import { createRow,updateRow,userId } from './api.js?v=0.4.0';
 
 let year=Number(key().slice(0,4)),showAll=false,reflectMode='shared';
 
@@ -54,7 +54,7 @@ function editReflection(ctx,r){
 export function renderRetrospective(ctx,root){
  const allYears=new Set([year,Number(key().slice(0,4)),Number(key().slice(0,4))+1]);
  for(const r of ctx.data.events)allYears.add(Number(r.start_date.slice(0,4)));
- for(const r of ctx.data.memories)allYears.add(Number((r.memory_date||r.created_at).slice(0,4)));
+ for(const r of galleryPhotos(ctx.data))allYears.add(Number((r.memory_date||r.created_at).slice(0,4)));
  for(const r of ctx.data.annual_reflections)allYears.add(r.year);
  const yearPicker=select([...allYears].sort((a,b)=>b-a).map(y=>[String(y),String(y)]),String(year));
  yearPicker.setAttribute('aria-label','Ano da retrospectiva');yearPicker.onchange=()=>{year=Number(yearPicker.value);showAll=false;ctx.render()};

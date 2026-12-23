@@ -10,6 +10,17 @@ function checked(result) {
  return result.data;
 }
 
+export function displayName(profile,user) {
+ const metadata=user?.user_metadata||{};
+ const identity=user?.identities?.find(i=>i.provider==='google')?.identity_data||{};
+ const candidates=[profile,metadata.full_name,metadata.name,metadata.given_name,identity.full_name,identity.name,identity.given_name];
+ const name=candidates.find(n=>typeof n==='string'&&n.trim()&&!/^(usuário|usuario|user)$/i.test(n.trim()));
+ if(name)return name.trim().split(/\s+/)[0];
+ const email=user?.email||metadata.email||identity.email||'';
+ const first=email.split('@')[0].split(/[._+\-\d]/)[0];
+ return first?first.charAt(0).toUpperCase()+first.slice(1):'usuário';
+}
+
 export async function authContext() {
  const session = checked(await db.auth.getSession()).session;
  if (!session) return null;
@@ -22,7 +33,7 @@ export async function authContext() {
  db.from('profiles').select('full_name').eq('id',userId).maybeSingle(),
  db.from('families').select('name').eq('id',familyId).maybeSingle()
  ]);
- return {user, member, name:checked(profile)?.full_name || 'usuário', family:checked(family)?.name || 'Família'};
+ return {user, member, name:displayName(checked(profile)?.full_name,user), family:checked(family)?.name || 'Família'};
 }
 
 export async function signIn() {
@@ -76,14 +87,14 @@ export function deleteRow(table,row) {
  return updateRow(table,row,{deleted_at:new Date().toISOString()});
 }
 
-export async function addPhoto(file,date,visibility) {
+export async function addPhoto(file,date,visibility,{event_id=null,in_gallery=true,observation=''}={}) {
  const blob=await compressPhoto(file);
  const id=crypto.randomUUID();
  const path=familyId+'/'+userId+'/'+id+'.jpg';
  // O arquivo só pode ser enviado se houver uma referência autorizada.
  const row=await createRow('memories',{
   id,object_path:path,memory_date:date,visibility,
-  file_name:file.name,file_size:blob.size,mime_type:'image/jpeg'
+  file_name:file.name,file_size:blob.size,mime_type:'image/jpeg',event_id,in_gallery,observation
  });
  try {
   checked(await db.storage.from(BUCKET).upload(path,blob,{

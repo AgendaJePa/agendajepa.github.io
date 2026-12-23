@@ -12,7 +12,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
-<link rel="stylesheet" href="./style.css?v=0.3.0">
+<link rel="stylesheet" href="./style.css?v=0.4.0">
 </head>
 <body>
 <section id="login" class="login-page">
@@ -51,6 +51,7 @@
     <button id="account-toggle" class="account-toggle" aria-expanded="false" aria-controls="account-menu"><span id="mobile-greeting">AgendaJePa</span><span class="account-chevron" aria-hidden="true">⌄</span></button>
     <time id="mobile-date"></time>
     <div id="account-menu" class="mobile-popover account-popover" hidden>
+     <small id="account-email" class="account-email"></small>
      <small id="mobile-sync-status" role="status"></small>
      <button id="mobile-refresh">↻ Atualizar</button>
      <button id="install-account" hidden>Instalar aplicativo</button>
@@ -68,7 +69,7 @@
  <div id="install-instructions"></div>
  <div class="actions"><button id="install-ok" class="primary">Entendi</button></div>
 </dialog>
-<script defer src="./pwa.js?v=0.3.0"></script>
-<script type="module" src="./app.js?v=0.2.6"></script>
+<script defer src="./pwa.js?v=0.4.0"></script>
+<script type="module" src="./app.js?v=0.4.0"></script>
 </body>
 </html>
