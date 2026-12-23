@@ -7,6 +7,10 @@ const icons={
  today:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 2.5 2.5 5-5"/>',
  prev:'<path d="m15 6-6 6 6 6"/>',
  next:'<path d="m9 6 6 6-6 6"/>',
+ 'event-edit':'<path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="m15 5 4 4M10 14l-1 4 4-1 8-8a2.8 2.8 0 0 0-4-4z"/>',
+ 'event-photos':'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="m4 17 5-4 3 2.5 4-5 4 5"/>',
+ 'event-delete':'<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l.7 12a2 2 0 0 0 2 1.8h6.6a2 2 0 0 0 2-1.8L18 7M10 10v7m4-7v7"/>',
+ 'event-view':'<path d="M3 12s3.3-6 9-6 9 6 9 6-3.3 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/>',
  edit:'<path d="m14 5 5 5M4 20l4.5-1 12-12a2 2 0 0 0-4-4l-12 12L4 20z"/>'
 };
 export function iconButton(icon,label,action,cls='secondary',withLabel=true){
